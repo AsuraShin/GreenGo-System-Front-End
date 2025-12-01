@@ -1,0 +1,250 @@
+@{
+    Func<string, string, string> isActive = (controller, action) =>
+    {
+        var routeData = ViewContext.RouteData.Values;
+        string currentController = routeData["controller"].ToString();
+        string currentAction = routeData["action"].ToString();
+
+        return (currentController == controller && currentAction == action)
+            ? "active"
+            : "";
+    };
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+    <link rel="stylesheet" href="~/Content/CSS/dashboard.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           ADMIN DASHBOARD - FINAL MOBILE FIX
+           ========================================= */
+        @@media (max-width: 992px) {
+
+            body, html { overflow-x: hidden; background: #f5f5f5; }
+
+            .admin-wrap {
+                display: flex;
+                flex-direction: column !important;
+                min-height: 100vh;
+                overflow: visible !important;
+            }
+
+            /* HEADER (Sidebar) */
+            .sidebar {
+                width: 100% !important;
+                height: auto !important;
+                min-height: 0 !important;
+                position: relative !important;
+                overflow: visible !important;
+                display: flex;
+                flex-direction: row !important;
+                flex-wrap: wrap !important;
+                align-items: center;
+                justify-content: space-between;
+                padding: 10px 20px;
+                background-color: #2A4020 !important;
+                z-index: 1001;
+            }
+
+            /* LOGO */
+            .brand {
+                width: auto; margin: 0; display: flex; align-items: center; gap: 10px; order: 1;
+            }
+            .brand img { width: 32px; height: 32px; }
+            .brand .title { font-size: 18px; display: block; color: white; font-weight: 600; }
+
+            /* PROFILE */
+            .profile {
+                width: auto; padding: 0; background: none !important; border: none; order: 2;
+                display: flex; align-items: center;
+                position: relative !important;
+                overflow: visible !important;
+                z-index: 1005;
+            }
+            .profile > div { display: none !important; }
+
+            /* FIX: Ensure image has alt text for screen readers */
+            .profile img {
+                width: 38px; height: 38px; border-radius: 50%; border: 2px solid #8fb91c; margin: 0; cursor: pointer;
+            }
+
+            #profileDropdownBtn { color: white; padding: 0 0 0 10px; font-size: 18px; }
+
+            /* DROPDOWN MENU */
+            #profileDropdownMenu {
+                position: absolute !important;
+                top: 100% !important;
+                right: 0 !important;
+                left: auto !important;
+                bottom: auto !important;
+                margin-top: 10px;
+                width: 200px !important;
+                background-color: #ffffff !important;
+                border-radius: 8px;
+                border: 1px solid #ccc;
+                box-shadow: 0 5px 20px rgba(0,0,0,0.3) !important;
+                z-index: 99999 !important;
+                padding: 0 !important;
+            }
+
+            #profileDropdownMenu a {
+                display: flex !important; align-items: center; width: 100%; padding: 12px 16px !important;
+                color: #222 !important; font-weight: 500 !important;
+                background-color: #fff !important; text-decoration: none; border-bottom: 1px solid #f0f0f0; box-sizing: border-box;
+            }
+            #profileDropdownMenu a:hover { background-color: #f9f9f9 !important; color: #8fb91c !important; }
+            #profileDropdownMenu a i { width: 24px; color: #8fb91c !important; text-align: center; margin-right: 10px; }
+
+            /* NAVIGATION */
+            .nav {
+                order: 3; width: 100%; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.2);
+                display: flex; overflow-x: auto; white-space: nowrap; gap: 8px; position: relative; z-index: 100;
+            }
+            .nav::-webkit-scrollbar { display: none; }
+
+            .nav a {
+                flex: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 20px;
+                color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.1); font-size: 13px; text-decoration: none;
+            }
+            .nav a.active { background: #8fb91c; color: white; }
+
+            .main { margin-left: 0 !important; width: 100% !important; padding: 20px; flex: 1; }
+            .spacer { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-wrap">
+        <div class="sidebar">
+            <div class="brand">
+                <img src="@Url.Content("~/Content/Images/logo.jpg")" alt="GreenGo" />
+                <div class="title">Dashboard</div>
+            </div>
+            <nav class="nav">
+                <a href="@Url.Action("Dashboard", "Admin")" class="@isActive("Admin", "Dashboard")">
+                    <span class="icon"><i class="fa-solid fa-chart-line"></i></span> Dashboard
+                </a>
+                <a href="@Url.Action("Destinations", "Admin")" class="@isActive("Admin", "Destinations")">
+                    <span class="icon"><i class="fa-solid fa-map-location-dot"></i></span> Destinations
+                </a>
+                <a href="@Url.Action("Users", "Admin")" class="@isActive("Admin", "Users")">
+                    <span class="icon"><i class="fa-solid fa-users"></i></span> Users
+                </a>
+                <a href="@Url.Action("Transactions", "Admin")" class="@isActive("Admin", "Transactions")">
+                    <span class="icon"><i class="fa-solid fa-exchange"></i></span> Transactions
+                </a>
+                <a href="@Url.Action("Reservations", "Admin")" class="@isActive("Admin", "Reservations")">
+                    <span class="icon"><i class="fa-solid fa-calendar-check"></i></span> Reservations
+                </a>
+                <a href="@Url.Action("Categories", "Admin")" class="@isActive("Admin", "Categories")">
+                    <span class="icon"><i class="fa-solid fa-list"></i></span> Categories
+                </a>
+            </nav>
+
+            <div class="spacer"></div>
+
+            <div class="profile" style="position:relative;">
+                <img src="@Url.Content("~/Content/Images/admin.jpg")"
+                     alt="Admin"
+                     id="sidebarProfileImg"
+                     style="object-fit:cover;"
+                     onerror="this.src='@Url.Content("~/Content/Images/admin.jpg")'" />
+
+                <div style="flex:1;">
+                    <div style="font-weight:700;color:#eaf7cf">Admin</div>
+                    <small id="sidebarAdminName">Loading...</small>
+                </div>
+
+                <button id="profileDropdownBtn" style="background:none;border:none;outline:none;cursor:pointer;padding:0 6px;">
+                    <i class="fa-solid fa-chevron-down" style="color:#8fb91c;font-size:22px;"></i>
+                </button>
+
+                <div id="profileDropdownMenu" style="display:none;position:absolute;right:10px;bottom:55px;background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08);padding:8px 0;min-width:160px;z-index:10;">
+                    <a href="@Url.Action("Profile", "Admin")" style="display:block;padding:10px 18px;color:#2A4020;text-decoration:none;font-weight:600;font-size:15px;border-bottom:1px solid #f0f0f0;">
+                        <i class="fa-solid fa-user" style="margin-right:8px;color:#8fb91c;"></i>Profile
+                    </a>
+                    <a href="@Url.Action("ChangePassword", "Admin")" style="display:block;padding:10px 18px;color:#2A4020;text-decoration:none;font-weight:600;font-size:15px;border-bottom:1px solid #f0f0f0;">
+                        <i class="fa-solid fa-key" style="margin-right:8px;color:#8fb91c;"></i>Change Pass
+                    </a>
+                    <a href="#" onclick="handleAdminLogout(event)" style="display:block;padding:10px 18px;color:#2A4020;text-decoration:none;font-weight:600;font-size:15px;">
+                        <i class="fa-solid fa-right-from-bracket" style="margin-right:8px;color:#8fb91c;"></i>Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="main">
+            @RenderBody()
+        </div>
+    </div>
+
+    <script>
+        // 1. Dropdown Toggle Logic
+        const btn = document.getElementById('profileDropdownBtn');
+        const menu = document.getElementById('profileDropdownMenu');
+
+        if (btn) {
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+            });
+        }
+
+        document.addEventListener('click', function (e) {
+            if (menu && menu.style.display === 'block') menu.style.display = 'none';
+        });
+
+        // 2. Logout Logic
+        function handleAdminLogout(e) {
+            e.preventDefault();
+            if (confirm("Are you sure you want to log out?")) {
+                sessionStorage.clear();
+                localStorage.clear();
+                window.location.href = '/Account/Login';
+            }
+        }
+
+        // 3. Fetch Admin Profile Data for Sidebar
+        document.addEventListener('DOMContentLoaded', async function () {
+            const API_URL = 'https://localhost:7053'; // Verify port
+            const token = sessionStorage.getItem('token');
+
+            if (!token) return; // Or redirect if strict
+
+            try {
+                const res = await fetch(`${API_URL}/api/AdminProfile/me`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+
+                    // Update Name
+                    const fullName = `${data.firstName} ${data.lastName}`.trim();
+                    document.getElementById('sidebarAdminName').textContent = fullName || "Admin User";
+
+                    // Update Image (if exists)
+                    if (data.profilePicture) {
+                        // Handle relative vs absolute paths
+                        const imgSrc = data.profilePicture.startsWith('http')
+                            ? data.profilePicture
+                            : `${API_URL}${data.profilePicture}`;
+
+                        // Add timestamp to force refresh if image changed
+                        document.getElementById('sidebarProfileImg').src = `${imgSrc}?t=${new Date().getTime()}`;
+                    }
+                }
+            } catch (e) {
+                console.error("Sidebar profile load failed", e);
+            }
+        });
+    </script>
+</body>
+</html>

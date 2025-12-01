@@ -1,0 +1,272 @@
+﻿@{
+    ViewBag.Title = "Login - GreenGo";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .login-container {
+        max-width: 400px;
+        margin: 60px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .login-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: #2A4020;
+        margin-bottom: 24px;
+        text-align: center;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 8px;
+        color: #444;
+        font-weight: 500;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #8fb91c;
+        }
+
+    .login-button {
+        width: 100%;
+        padding: 12px;
+        background: #8fb91c;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 15px;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+
+        .login-button:hover {
+            background: #7da619;
+        }
+
+    .error-message {
+        color: #dc3545;
+        font-size: 14px;
+        margin-top: 4px;
+        display: none;
+        padding: 8px;
+        background: #ffebee;
+        border-radius: 4px;
+        text-align: center;
+    }
+
+        .error-message.visible {
+            display: block;
+        }
+
+    .forgot-password {
+        text-align: center;
+        margin-top: 16px;
+    }
+
+        .forgot-password a {
+            color: #8fb91c;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+            .forgot-password a:hover {
+                text-decoration: underline;
+            }
+
+    .register-link {
+        text-align: center;
+        margin-top: 20px;
+        font-size: 14px;
+        color: #666;
+    }
+
+        .register-link a {
+            color: #8fb91c;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+            .register-link a:hover {
+                text-decoration: underline;
+            }
+
+        /* Mobile Phones */
+    @@media (max-width: 480px) {
+        /* 1. Container Positioning */
+        .login-container {
+            margin: 30px auto; /* Reduce top margin so it's visible without scrolling */
+            padding: 25px 20px; /* Reduce internal padding */
+            width: 90%; /* Ensure it doesn't touch screen edges */
+            box-shadow: none; /* Flatter look for mobile */
+            border: 1px solid #eee; /* Replace shadow with border */
+        }
+
+        /* 2. Typography */
+        .login-title {
+            font-size: 22px;
+            margin-bottom: 20px;
+        }
+
+        /* 3. iOS Zoom Fix */
+        /* Increasing font to 16px prevents iPhone from zooming in when you tap the box */
+        .form-input {
+            font-size: 16px;
+            padding: 12px;
+        }
+
+        /* 4. Button & Links */
+        .login-button {
+            padding: 14px; /* Taller button is easier to tap */
+            font-size: 16px;
+        }
+
+        .forgot-password, .register-link {
+            font-size: 13px; /* Slightly compact text */
+        }
+    }
+</style>
+
+<div class="login-container">
+    <h2 class="login-title">Welcome Back!</h2>
+    <form id="loginForm" onsubmit="return handleLogin(event)">
+        <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-input" id="email" required placeholder="Enter your email">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-input" id="password" required placeholder="Enter your password">
+            <div class="error-message" id="loginError">
+                Invalid email or password. Please try again.
+            </div>
+        </div>
+        <button type="submit" class="login-button">Log In</button>
+        <div class="forgot-password">
+            <a href="@Url.Action("ForgotPassword", "Account")">Forgot your password?</a>
+        </div>
+        <div class="register-link">
+            Don't have an account? <a href="@Url.Action("Register", "Account")">Sign up</a>
+        </div>
+    </form>
+</div>
+
+
+<script>
+    const API_URL = 'https://localhost:7053'; // Your backend URL
+
+    // Handle login form submission
+    async function handleLogin(event) {
+        event.preventDefault();
+
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const errorMessage = document.getElementById('loginError');
+
+        // Hide previous error
+        errorMessage.classList.remove('visible');
+
+        try {
+            const response = await fetch(`${API_URL}/api/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ usernameOrEmail: email, password: password })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                // --- NEW: SECURITY CHECK ---
+                // If an Admin tries to log in here, block them and show a generic error.
+                if (data.userType === 'admin') {
+                    errorMessage.textContent = "Login Error."; // Generic message for security
+                    errorMessage.classList.add('visible');
+                    return; // Stop here. Do not save token.
+                }
+                // ---------------------------
+
+                sessionStorage.setItem('token', data.token);
+                // Login successful - store user info
+                sessionStorage.setItem('userId', data.userId);
+                sessionStorage.setItem('username', data.username);
+                sessionStorage.setItem('email', data.email);
+                sessionStorage.setItem('fullName', data.fullName);
+                sessionStorage.setItem('userType', data.userType);
+
+                // Also set the old flag for compatibility
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('userEmail', data.email);
+
+                // Redirect to home
+                window.location.href = '@Url.Action("Home", "Home")';
+            } else {
+                // Show error message
+                errorMessage.textContent = data.message || 'Invalid email or password. Please try again.';
+                errorMessage.classList.add('visible');
+
+                // Hide error after 3 seconds
+                setTimeout(() => {
+                    errorMessage.classList.remove('visible');
+                }, 3000);
+            }
+        } catch (error) {
+            console.error('Login error:', error);
+            errorMessage.textContent = 'Connection error. Please try again.';
+            errorMessage.classList.add('visible');
+        }
+
+        return false;
+    }
+
+   // 2. --- SECRET ADMIN "GHOST TYPER" (Debug Version) ---
+    (function() {
+        const secretCode = "greengo";
+        let inputSequence = "";
+
+        document.addEventListener('keydown', function (e) {
+            // Check where we are typing
+            const tag = e.target.tagName.toUpperCase();
+            const isInput = (tag === 'INPUT' || tag === 'TEXTAREA');
+
+            // DEBUG LOGS (Press F12 to see these)
+            console.log(`Key: ${e.key}, IsInput: ${isInput}, Sequence: ${inputSequence}`);
+
+            if (isInput) return; // Ignore inputs
+
+            // Add key to sequence
+            if (e.key.length === 1) {
+                inputSequence += e.key.toLowerCase();
+            }
+
+            // Keep sequence length managed
+            if (inputSequence.length > secretCode.length) {
+                inputSequence = inputSequence.substr(inputSequence.length - secretCode.length);
+            }
+
+            // Check for match
+            if (inputSequence === secretCode) {
+                console.log("✅ Admin Mode Activated! Redirecting...");
+                // Force hard redirect
+                window.location.href = '/Admin/Login';
+            }
+        });
+    })();
+</script>

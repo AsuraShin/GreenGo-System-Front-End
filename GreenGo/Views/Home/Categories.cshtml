@@ -1,0 +1,1021 @@
+﻿@{
+    ViewBag.Title = "Explore - GreenGo";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+    /* ... Paste your EXACT CSS from categoriescshtml(frontend).txt here ... */
+    /* (Keeping your existing styles exactly as they were) */
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Poppins', 'Segoe UI', sans-serif;
+        background: #ffffff;
+    }
+
+    .header {
+        background: #fff;
+        padding: 15px 60px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .left-section {
+        display: flex;
+        align-items: center;
+        gap: 25px;
+    }
+
+    .logo-section {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .logo {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .logo-text {
+        font-size: 24px;
+        font-weight: 700;
+        color: #0a2447;
+    }
+
+    .search-bar {
+        display: flex;
+        align-items: center;
+        background: #f0f0f0;
+        border-radius: 25px;
+        padding: 8px 18px;
+        width: 320px;
+        gap: 10px;
+    }
+
+        .search-bar input {
+            border: none;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            color: #333;
+            font-size: 14px;
+        }
+
+    .search-icon {
+        color: #777;
+    }
+
+    .nav-menu {
+        display: flex;
+        gap: 28px;
+        align-items: center;
+    }
+
+    .nav-link {
+        text-decoration: none;
+        color: #444;
+        font-size: 15px;
+        transition: color 0.3s;
+    }
+
+        .nav-link:hover {
+            color: #8fb91c;
+        }
+
+    .btn-signup-header {
+        border: 1.5px solid #8fb91c;
+        color: #8fb91c;
+        background: #fff;
+        padding: 8px 22px;
+        border-radius: 25px;
+        font-weight: 600;
+        font-size: 15px;
+        text-decoration: none;
+        transition: 0.3s;
+    }
+
+        .btn-signup-header:hover {
+            background: #8fb91c;
+            color: #fff;
+        }
+
+    .btn-login-header {
+        background: #8fb91c;
+        color: white;
+        padding: 8px 24px;
+        border-radius: 25px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 15px;
+        transition: 0.3s;
+    }
+
+        .btn-login-header:hover {
+            background: #7da619;
+        }
+
+    /* ===== MAIN CONTENT ===== */
+    .main-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 40px 60px;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .page-title {
+        font-size: 32px;
+        font-weight: 700;
+        color: #0a2447;
+    }
+
+    .sort-section {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .sort-label {
+        font-size: 14px;
+        color: #666;
+    }
+
+    .sort-dropdown {
+        padding: 8px 16px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        background: #8fb91c;
+        color: white;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        outline: none;
+    }
+
+    .content-wrapper {
+        display: flex;
+        gap: 30px;
+    }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+        width: 240px;
+        flex-shrink: 0;
+    }
+
+    .filter-section {
+        background: white;
+        border-radius: 10px;
+        padding: 20px 15px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        overflow: visible;
+    }
+
+    .filter-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #0a2447;
+        margin-bottom: 16px;
+    }
+
+    .filter-option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+        cursor: pointer;
+    }
+
+        .filter-option input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .filter-option label {
+            font-size: 14px;
+            color: #444;
+            cursor: pointer;
+        }
+
+    .see-more-btn {
+        color: #8fb91c;
+        font-size: 14px;
+        font-weight: 600;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+        margin-top: 8px;
+    }
+
+        .see-more-btn:hover {
+            text-decoration: underline;
+        }
+
+    .price-inputs {
+        display: flex;
+        gap: 10px;
+        margin-top: 12px;
+        width: 100%; /* Add this to constrain the width */
+        flex-wrap: wrap; /* Optional: if inputs don't fit, move to next line instead of overflowing */
+    }
+
+
+    .price-input {
+        flex: 1 1 0; /* Ensures inputs grow evenly */
+        min-width: 0; /* Prevents overflow */
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 14px;
+        outline: none;
+        box-sizing: border-box; /* Ensure padding doesn't expand the box */
+    }
+
+
+        .price-input:focus {
+            border-color: #8fb91c;
+        }
+
+    .rating-option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+        cursor: pointer;
+    }
+
+        .rating-option input[type="radio"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+    .rating-stars {
+        color: #ffc107;
+        font-size: 14px;
+    }
+
+    /* ===== LISTINGS ===== */
+    .listings {
+        flex: 1;
+    }
+
+    .museum-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 20px;
+        display: flex;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s;
+    }
+
+        .museum-card:hover {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+            transform: translateY(-2px);
+        }
+
+    .museum-image {
+        width: 280px;
+        height: 200px;
+        object-fit: cover;
+        flex-shrink: 0;
+    }
+
+    .museum-content {
+        padding: 20px 25px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .museum-location {
+        font-size: 13px;
+        color: #888;
+        margin-bottom: 8px;
+    }
+
+    .museum-name {
+        font-size: 20px;
+        font-weight: 700;
+        color: #0a2447;
+        margin-bottom: 8px;
+    }
+
+    .museum-rating {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .stars {
+        color: #ffc107;
+        font-size: 14px;
+    }
+
+    .rating-text {
+        font-size: 14px;
+        color: #666;
+    }
+
+    .museum-description {
+        font-size: 14px;
+        color: #666;
+        line-height: 1.6;
+        margin-bottom: 16px;
+    }
+
+    .museum-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .price-tag {
+        font-size: 14px;
+        color: #666;
+    }
+
+    .view-details-btn {
+        padding: 10px 24px;
+        background: white;
+        color: #8fb91c;
+        border: 1.5px solid #8fb91c;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+        .view-details-btn:hover {
+            background: #8fb91c;
+            color: white;
+        }
+
+    /* ===== PAGINATION ===== */
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        margin-top: 40px;
+    }
+
+    .page-btn {
+        width: 36px;
+        height: 36px;
+        border: 1px solid #ddd;
+        background: white;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #444;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+        .page-btn:hover {
+            background: #f5f5f5;
+        }
+
+        .page-btn.active {
+            background: #8fb91c;
+            color: white;
+            border-color: #8fb91c;
+        }
+
+    .page-info {
+        font-size: 14px;
+        color: #666;
+        margin-top: 12px;
+        text-align: center;
+    }
+
+    /* ===== FOOTER (Same as Home) ===== */
+    .footer {
+        background: #5a7a2a;
+        color: white;
+        padding: 50px 60px 25px;
+        margin-top: 55px;
+    }
+
+    .footer-content {
+        max-width: 1280px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 2fr;
+        gap: 50px;
+        padding-bottom: 30px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    ::placeholder {
+        color: #bfbfbf;
+        opacity: 1;
+    }
+
+    .footer-section h3 {
+        font-size: 18px;
+        margin-bottom: 20px;
+        font-weight: 600;
+    }
+
+    .footer-section p {
+        font-size: 14px;
+        color: rgba(255, 255, 255, 0.85);
+        line-height: 1.6;
+    }
+
+    .footer-links {
+        list-style: none;
+    }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+            .footer-links a:hover {
+                color: #fff;
+                padding-left: 5px;
+            }
+
+    .newsletter-input {
+        display: flex;
+        margin-top: 16px;
+    }
+
+        .newsletter-input input {
+            flex: 1;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 6px 0 0 6px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .newsletter-input button {
+            padding: 12px 28px;
+            background: #8fb91c;
+            color: white;
+            border: none;
+            border-radius: 0 6px 6px 0;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+            .newsletter-input button:hover {
+                background: #7da619;
+            }
+
+    .social-icons {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    .social-icon {
+        width: 36px;
+        height: 36px;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+        .social-icon:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+
+    .main-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 40px 60px;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .page-title {
+        font-size: 32px;
+        font-weight: 700;
+        color: #0a2447;
+    }
+
+    .sort-section {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .sort-dropdown {
+        padding: 8px 16px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        background: #8fb91c;
+        color: white;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        outline: none;
+    }
+
+    .content-wrapper {
+        display: flex;
+        gap: 30px;
+    }
+
+    .sidebar {
+        width: 240px;
+        flex-shrink: 0;
+    }
+
+    .filter-section {
+        background: white;
+        border-radius: 10px;
+        padding: 20px 15px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .filter-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #0a2447;
+        margin-bottom: 16px;
+    }
+
+    .filter-option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+        cursor: pointer;
+    }
+
+    .price-inputs {
+        display: flex;
+        gap: 10px;
+        margin-top: 12px;
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .price-input {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 14px;
+        outline: none;
+    }
+
+    .rating-option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+        cursor: pointer;
+    }
+
+    .rating-stars {
+        color: #ffc107;
+        font-size: 14px;
+    }
+
+    /* Listings */
+    .listings {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .museum-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        display: flex;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s;
+    }
+
+        .museum-card:hover {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+            transform: translateY(-2px);
+        }
+
+    .museum-image {
+        width: 280px;
+        height: 200px;
+        object-fit: cover;
+        flex-shrink: 0;
+    }
+
+    .museum-content {
+        padding: 20px 25px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .museum-location {
+        font-size: 13px;
+        color: #888;
+        margin-bottom: 8px;
+    }
+
+    .museum-name {
+        font-size: 20px;
+        font-weight: 700;
+        color: #0a2447;
+        margin-bottom: 8px;
+    }
+
+    .museum-rating {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .stars {
+        color: #ffc107;
+        font-size: 14px;
+    }
+
+    .museum-description {
+        font-size: 14px;
+        color: #666;
+        line-height: 1.6;
+        margin-bottom: 16px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .museum-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .price-tag {
+        font-size: 14px;
+        color: #666;
+        font-weight: 600;
+    }
+
+    .view-details-btn {
+        padding: 10px 24px;
+        background: white;
+        color: #8fb91c;
+        border: 1.5px solid #8fb91c;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: 0.3s;
+        text-decoration: none;
+        text-align: center;
+    }
+
+        .view-details-btn:hover {
+            background: #8fb91c;
+            color: white;
+        }
+
+        /* Tablet (Portrait) & Mobile */
+    @@media (max-width: 992px) {
+        .main-container {
+            padding: 20px;
+        }
+
+        /* 1. LAYOUT: Stack Sidebar on top of Listings */
+        .content-wrapper {
+            flex-direction: column;
+        }
+
+        /* 2. SIDEBAR: Make it full width */
+        .sidebar {
+            width: 100%;
+            margin-bottom: 30px;
+        }
+
+        /* Optional: On tablets, arrange filters in a grid so they don't take up huge vertical space */
+        .sidebar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .filter-section { margin-bottom: 0; height: 100%; }
+    }
+
+    /* Mobile Phones */
+    @@media (max-width: 768px) {
+        /* Reset sidebar to single column for small phones */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+        }
+        .filter-section { margin-bottom: 15px; height: auto; }
+
+        /* 3. HEADER: Stack Title and Sort */
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .sort-section {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        /* 4. CARDS: Switch from Row to Column */
+        .museum-card {
+            flex-direction: column;
+        }
+
+        /* Image goes to top, full width */
+        .museum-image {
+            width: 100%;
+            height: 220px; /* Fixed height for consistency */
+        }
+
+        .museum-content {
+            padding: 20px;
+        }
+
+        .museum-name {
+            font-size: 18px;
+        }
+
+        /* 5. CARD FOOTER: Stack Price and Button */
+        .museum-footer {
+            flex-direction: column;
+            gap: 15px;
+            align-items: flex-start;
+            margin-top: 15px;
+        }
+
+        .price-tag {
+            font-size: 16px; /* Make price slightly larger */
+        }
+
+        .view-details-btn {
+            width: 100%; /* Full width button for easy tapping */
+            text-align: center;
+        }
+
+        /* Fix price inputs in sidebar */
+        .price-inputs {
+            flex-direction: row; /* Keep them side by side */
+        }
+    }
+</style>
+
+<div class="main-container">
+    <div class="page-header">
+        <h1 class="page-title">Explore Destinations</h1>
+        <div class="sort-section">
+            <span class="sort-label">Sort by</span>
+            <select class="sort-dropdown" id="sortSelect">
+                <option value="featured">Featured</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+                <option value="rating">Rating</option>
+                <option value="popularity">Popularity</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="content-wrapper">
+        <aside class="sidebar">
+            <div class="filter-section">
+                <h3 class="filter-title">Categories</h3>
+                <div class="filter-option">
+                    <input type="checkbox" id="parks" value="park" />
+                    <label for="parks">Parks</label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="museums" value="museum" />
+                    <label for="museums">Museums</label>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3 class="filter-title">Location</h3>
+                <div class="filter-option"><input type="checkbox" id="caloocan" value="caloocan" /><label for="caloocan">Caloocan</label></div>
+                <div class="filter-option"><input type="checkbox" id="las-pinas" value="las piñas" /><label for="las-pinas">Las Piñas</label></div>
+                <div class="filter-option"><input type="checkbox" id="makati" value="makati" /><label for="makati">Makati</label></div>
+                <div class="filter-option"><input type="checkbox" id="malabon" value="malabon" /><label for="malabon">Malabon</label></div>
+                <div class="filter-option"><input type="checkbox" id="mandaluyong" value="mandaluyong" /><label for="mandaluyong">Mandaluyong</label></div>
+                <div class="filter-option"><input type="checkbox" id="manila" value="manila" /><label for="manila">Manila</label></div>
+                <div class="filter-option"><input type="checkbox" id="marikina" value="marikina" /><label for="marikina">Marikina</label></div>
+                <div class="filter-option"><input type="checkbox" id="pasay" value="pasay" /><label for="pasay">Pasay</label></div>
+                <div class="filter-option"><input type="checkbox" id="pasig" value="pasig" /><label for="pasig">Pasig</label></div>
+                <div class="filter-option"><input type="checkbox" id="quezon-city" value="quezon city" /><label for="quezon-city">Quezon City</label></div>
+                <div class="filter-option"><input type="checkbox" id="taguig" value="taguig" /><label for="taguig">Taguig</label></div>
+                <div class="filter-option"><input type="checkbox" id="valenzuela" value="valenzuela" /><label for="valenzuela">Valenzuela</label></div>
+            </div>
+
+            <div class="filter-section">
+                <h3 class="filter-title">Price Range</h3>
+                <div class="price-inputs">
+                    <input type="number" id="minPrice" class="price-input" placeholder="Min ₱" />
+                    <input type="number" id="maxPrice" class="price-input" placeholder="Max ₱" />
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3 class="filter-title">Rating</h3>
+                <div class="rating-option">
+                    <input type="radio" name="rating" id="rating-all" value="0" checked />
+                    <label for="rating-all">All</label>
+                </div>
+                <div class="rating-option">
+                    <input type="radio" name="rating" id="rating-5" value="5" />
+                    <label for="rating-5"><span class="rating-stars">★★★★★</span></label>
+                </div>
+                <div class="rating-option">
+                    <input type="radio" name="rating" id="rating-4" value="4" />
+                    <label for="rating-4"><span class="rating-stars">★★★★☆</span> & up</label>
+                </div>
+                <div class="rating-option">
+                    <input type="radio" name="rating" id="rating-3" value="3" />
+                    <label for="rating-3"><span class="rating-stars">★★★☆☆</span> & up</label>
+                </div>
+            </div>
+        </aside>
+
+        <div class="listings" id="listingsContainer">
+            <div style="text-align:center; padding:40px;">Loading destinations...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ⚠️ MATCH YOUR BACKEND PORT
+    const API_URL = 'https://localhost:7053';
+
+    document.addEventListener('DOMContentLoaded', () => {
+        fetchDestinations();
+
+        // Attach listeners to ALL checkboxes, radios, and selects
+        const inputs = document.querySelectorAll('input[type="checkbox"], input[type="radio"], select');
+        inputs.forEach(el => el.addEventListener('change', fetchDestinations));
+
+        // Debounce for price inputs
+        let timeout = null;
+        document.querySelectorAll('.price-input').forEach(el => {
+            el.addEventListener('input', () => {
+                clearTimeout(timeout);
+                timeout = setTimeout(fetchDestinations, 500);
+            });
+        });
+    });
+
+    async function fetchDestinations() {
+        const container = document.getElementById('listingsContainer');
+        container.style.opacity = '0.5'; // Visual cue for loading
+
+        // 1. Build Query Params
+        const params = new URLSearchParams();
+
+        // Categories
+        const cats = [];
+        if (document.getElementById('parks').checked) cats.push('park');
+        if (document.getElementById('museums').checked) cats.push('museum');
+        if (cats.length > 0) params.append('categories', cats.join(','));
+
+        // Locations
+        const locs = [];
+        const cityInputs = document.querySelectorAll('.filter-section:nth-child(2) input[type="checkbox"]:checked');
+        cityInputs.forEach(input => locs.push(input.value));
+        if (locs.length > 0) params.append('locations', locs.join(','));
+
+        // Price
+        const minP = document.getElementById('minPrice').value;
+        const maxP = document.getElementById('maxPrice').value;
+        if (minP) params.append('minPrice', minP);
+        if (maxP) params.append('maxPrice', maxP);
+
+        // Rating
+        const ratingVal = document.querySelector('input[name="rating"]:checked').value;
+        if (ratingVal > 0) params.append('minRating', ratingVal);
+
+        // Sort
+        const sortVal = document.getElementById('sortSelect').value;
+        params.append('sortBy', sortVal);
+
+        try {
+            // 2. Call API
+            const response = await fetch(`${API_URL}/api/Destinations?${params.toString()}`);
+            if (response.ok) {
+                const data = await response.json();
+                renderListings(data);
+            } else {
+                container.innerHTML = '<div style="text-align:center; padding:40px;">Failed to load data.</div>';
+            }
+        } catch (err) {
+            console.error(err);
+            container.innerHTML = '<div style="text-align:center; padding:40px;">Connection error.</div>';
+        } finally {
+            container.style.opacity = '1';
+        }
+    }
+
+    function renderListings(items) {
+        const container = document.getElementById('listingsContainer');
+        container.innerHTML = '';
+
+        if (items.length === 0) {
+            container.innerHTML = '<div style="text-align:center; padding:40px; color:#888;">No results match your filters.</div>';
+            return;
+        }
+
+        items.forEach(item => {
+            // Fix Image
+            let img = 'https://via.placeholder.com/300x200?text=No+Image';
+            if (item.photos) {
+                const rawPath = item.photos.split('|')[0].trim();
+                // Backend now sends full URL (thanks to our controller logic!), so just use it.
+                // If it doesn't, we prepend API_URL just in case.
+                if (rawPath.startsWith('http')) {
+                    img = rawPath;
+                } else if (rawPath) {
+                    img = `${API_URL}${rawPath}`;
+                }
+            }
+
+            // Fix Price
+            const priceVal = item.entranceFee ?? item.price ?? 0;
+            const priceText = priceVal > 0 ? '₱' + priceVal.toLocaleString() : 'Free Entrance';
+
+            const html = `
+                <div class="museum-card">
+                    <img src="${img}" alt="${item.name}" class="museum-image"
+                         onerror="this.src='https://via.placeholder.com/300?text=Image+Not+Found'">
+                    <div class="museum-content">
+                        <div>
+                            <div class="museum-location">${item.cityName || item.city || 'Metro Manila'}</div>
+                            <h3 class="museum-name">${item.name}</h3>
+                            <div class="museum-rating">
+                                <span class="stars">★★★★★</span>
+                                <span class="rating-text">${item.averageRating || 0} (${item.totalReviews || 0} reviews)</span>
+                            </div>
+                            <p class="museum-description">${item.description || 'No description available.'}</p>
+                        </div>
+                        <div class="museum-footer">
+                            <div class="price-tag">${priceText}</div>
+                            <a href="/Places/Details/${item.destinationId}" class="view-details-btn">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', html);
+        });
+    }
+</script>

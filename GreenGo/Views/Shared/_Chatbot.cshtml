@@ -1,0 +1,316 @@
+﻿
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>_Chatbot</title>
+</head>
+<body>
+    <style>
+    /* --- FLOATING LAUNCHER --- */
+    .chat-launcher {
+        position: fixed; bottom: 25px; right: 25px;
+        width: 60px; height: 60px;
+        background: linear-gradient(135deg, #8fb91c, #558b2f);
+        color: white; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 28px;
+        box-shadow: 0 8px 24px rgba(143,185,28,0.4);
+        cursor: pointer; z-index: 9999;
+        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .chat-launcher:hover { transform: scale(1.1) rotate(10deg); }
+
+    .notification-dot {
+        position: absolute; top: 0; right: 0; width: 16px; height: 16px;
+        background: #ff4757; border-radius: 50%; border: 2px solid white;
+        animation: pulse 2s infinite;
+    }
+
+    /* --- CHAT WINDOW (RESIZED FOR DESKTOP) --- */
+    .chat-window {
+        display: none; position: fixed;
+        /* Positioned nicely above the button */
+        bottom: 95px; right: 25px;
+        /* Smaller Dimensions */
+        width: 340px; height: 480px;
+        background: white; border-radius: 16px;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        z-index: 99999; /* Always on top */
+        flex-direction: column; overflow: hidden;
+        border: 1px solid #e0e0e0;
+        font-family: 'Segoe UI', sans-serif;
+        animation: slideUp 0.3s ease-out;
+    }
+
+    /* --- MOBILE RESPONSIVENESS --- */
+    @@media (max-width: 480px) {
+        .chat-window {
+            /* Full screen on mobile for better typing */
+            width: 100%; height: 100%;
+            bottom: 0; right: 0;
+            border-radius: 0; border: none;
+            z-index: 100000;
+        }
+        .chat-launcher { bottom: 20px; right: 20px; width: 50px; height: 50px; font-size: 24px; }
+    }
+
+    /* HEADER */
+    .chat-header { background: linear-gradient(135deg, #8fb91c, #689f38); color: white; padding: 15px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 10px rgba(0,0,0,0.1); flex-shrink: 0; }
+    .chat-title { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 10px; }
+    .bot-avatar { width: 32px; height: 32px; background: white; border-radius: 50%; padding: 3px; object-fit: contain; }
+    .close-chat { cursor: pointer; opacity: 0.9; font-size: 22px; }
+
+    /* BODY */
+    .chat-body { flex: 1; padding: 15px; background: #f9fcf9; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; scroll-behavior: smooth; }
+
+    /* BUBBLES */
+    .message { max-width: 88%; padding: 10px 14px; border-radius: 16px; font-size: 13.5px; line-height: 1.4; position: relative; word-wrap: break-word; box-shadow: 0 1px 3px rgba(0,0,0,0.05); animation: messagePop 0.3s ease-out; }
+    .msg-bot { background: #fff; border-top-left-radius: 4px; color: #333; align-self: flex-start; border: 1px solid #eee; }
+    .msg-user { background: #8fb91c; color: white; border-bottom-right-radius: 4px; align-self: flex-end; box-shadow: 0 2px 8px rgba(143,185,28,0.2); }
+
+    /* FOOTER */
+    .chat-footer { padding: 10px; background: white; border-top: 1px solid #f0f0f0; display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+    .chat-input { flex: 1; border: 1px solid #e0e0e0; border-radius: 20px; padding: 10px 15px; outline: none; font-size: 13px; background: #f9f9f9; }
+    .chat-input:focus { border-color: #8fb91c; background: #fff; }
+    .chat-send { background: #8fb91c; color: white; border: none; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+    /* UTILS */
+    .typing { display: none; align-self: flex-start; background: #fff; padding: 8px 12px; border-radius: 16px; border-top-left-radius: 4px; margin-bottom: 5px; border: 1px solid #eee; }
+    .dot { height: 6px; width: 6px; background-color: #bbb; border-radius: 50%; display: inline-block; margin: 0 2px; animation: typing 1.4s infinite ease-in-out both; }
+    .dot:nth-child(1) { animation-delay: -0.32s; } .dot:nth-child(2) { animation-delay: -0.16s; }
+
+    .suggestion-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .chip { font-size: 11px; background: #e8f5e9; color: #2e7d32; padding: 6px 12px; border-radius: 14px; cursor: pointer; border: 1px solid #c8e6c9; transition: 0.2s; font-weight: 600; }
+    .chip:hover { background: #8fb91c; color: white; border-color: #8fb91c; }
+
+    @@keyframes typing { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+    @@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @@keyframes messagePop { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @@keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+    </style>
+
+    <div class="chat-launcher" onclick="toggleChat()">
+        <i class="fa-solid fa-robot"></i>
+        <div class="notification-dot" id="chatNotif" style="display:none;"></div>
+    </div>
+
+    <div class="chat-window" id="chatWindow">
+        <div class="chat-header">
+            <div class="chat-title">
+                <img src="https://cdn-icons-png.flaticon.com/512/4712/4712027.png" class="bot-avatar" alt="Bot">
+                <div>
+                    <div style="line-height:1.1;">GreenGo AI</div>
+                    <div style="font-size:10px; opacity:0.9;">Online • Smart Assistant</div>
+                </div>
+            </div>
+            <span class="close-chat" onclick="toggleChat()">×</span>
+        </div>
+
+        <div class="chat-body" id="chatBody">
+            <div class="message msg-bot">
+                Hello! 🌿 I'm your intelligent eco-guide.
+                <br><br>
+                Ask me to <b>plan a trip</b>, find <b>bike trails</b>, or check <b>prices</b>!
+
+                <div class="suggestion-chips">
+                    <span class="chip" onclick="askBot('Plan a trip to Manila')">🗺️ Plan Itinerary</span>
+                    <span class="chip" onclick="askBot('Best parks near QC?')">🌲 Parks near QC</span>
+                    <span class="chip" onclick="askBot('Where can I bike?')">🚲 Biking Spots</span>
+                    <span class="chip" onclick="askBot('My upcoming trips')">📅 My Trips</span>
+                </div>
+            </div>
+            <div class="typing" id="typingIndicator"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+        </div>
+
+        <div class="chat-footer">
+            <input type="text" id="chatInput" class="chat-input" placeholder="Type a message..." onkeypress="handleEnter(event)">
+            <button class="chat-send" onclick="sendUserMessage()">
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const CHAT_API = 'https://localhost:7053';
+
+        // --- BRAIN MEMORY ---
+        let context = {
+            lastPlace: null,
+            lastPlaceId: null
+        };
+
+        const ecoTrivia = [
+            "One large tree can provide a day's supply of oxygen for four people.",
+            "Recycling one aluminum can saves enough energy to run a TV for 3 hours.",
+            "GreenGo promotes 'Leave No Trace' principles for all destinations!",
+            "Traveling by bus instead of a car reduces carbon emissions by ~50%."
+        ];
+
+        // --- UI FUNCTIONS ---
+        function toggleChat() {
+            const win = document.getElementById('chatWindow');
+            const isHidden = win.style.display === '' || win.style.display === 'none';
+            win.style.display = isHidden ? 'flex' : 'none';
+            document.getElementById('chatNotif').style.display = 'none';
+            if (isHidden) setTimeout(() => document.getElementById('chatInput').focus(), 100);
+        }
+
+        function handleEnter(e) { if (e.key === 'Enter') sendUserMessage(); }
+        function askBot(text) { document.getElementById('chatInput').value = text; sendUserMessage(); }
+
+        async function sendUserMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            addMessage(text, 'user');
+            input.value = '';
+
+            const typing = document.getElementById('typingIndicator');
+            typing.style.display = 'block';
+            document.getElementById('chatBody').scrollTop = document.getElementById('chatBody').scrollHeight;
+
+            try {
+                const reply = await generateSmartReply(text);
+                setTimeout(() => {
+                    typing.style.display = 'none';
+                    addMessage(reply, 'bot');
+                }, 600);
+            } catch (e) {
+                typing.style.display = 'none';
+                addMessage("Connection error.", 'bot');
+            }
+        }
+
+        function addMessage(text, sender) {
+            const body = document.getElementById('chatBody');
+            const typing = document.getElementById('typingIndicator');
+            const div = document.createElement('div');
+            div.className = `message msg-${sender}`;
+            div.innerHTML = text;
+            body.insertBefore(div, typing);
+            body.scrollTop = body.scrollHeight;
+        }
+
+        // --- 🧠 INTELLIGENT LOGIC ENGINE ---
+        async function generateSmartReply(input) {
+            const lower = input.toLowerCase();
+            const token = sessionStorage.getItem('token');
+
+            // 1. TRIVIA & FACTS
+            if (lower.includes('fact') || lower.includes('trivia')) return "🌿 <b>Did you know?</b> " + ecoTrivia[Math.floor(Math.random() * ecoTrivia.length)];
+
+            // 2. BIKING & ACTIVITIES (Specific Knowledge)
+            if (lower.includes('bike') || lower.includes('cycling') || lower.includes('ride')) {
+                // Search DB for "Bike" or "Park"
+                return "For biking 🚲, I highly recommend checking out <b>Intramuros</b> (Bamboo Bikes) or the <b>Quezon Memorial Circle</b>. Both have dedicated lanes! <br><br>Would you like to see a map?";
+            }
+
+            // 3. ITINERARY PLANNER ("Plan a trip to Manila")
+            if (lower.includes('plan') || lower.includes('itinerary')) {
+                let city = "Manila";
+                if (lower.includes("quezon") || lower.includes("qc")) city = "Quezon City";
+                if (lower.includes("makati")) city = "Makati";
+
+                // Fetch spots in that city
+                const res = await fetch(`${CHAT_API}/api/Places?search=${encodeURIComponent(city)}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    const spots = data.slice(0, 3); // Take top 3
+
+                    if (spots.length > 0) {
+                        let plan = `Here is a simple <b>Eco-Itinerary for ${city}</b>: <br>`;
+                        spots.forEach((s, i) => {
+                            plan += `<br>${i === 0 ? '🌅 Morning' : (i === 1 ? '☀️ Afternoon' : '🌙 Evening')}: <b>${s.name}</b>`;
+                        });
+                        return plan + "<br><br><i>Tip: Use public transport to reduce carbon footprint!</i> 🚌";
+                    }
+                }
+                return "I couldn't find enough spots in that city to build a plan yet.";
+            }
+
+            // 4. RESERVATION REQUIREMENTS ("Which museums require reservation?")
+            if (lower.includes('reservation') && (lower.includes('require') || lower.includes('need'))) {
+                return "Most museums like the <b>National Museum</b> require advance booking for large groups, but walk-ins are often allowed. <br><br>However, <b>Masungi Georeserve</b> strictly requires reservations weeks in advance!";
+            }
+
+            // 5. MAP DIRECTIONS ("Map of Intramuros")
+            if (lower.includes('map') || lower.includes('direction') || lower.includes('where is')) {
+                let place = lower.replace(/map of|directions to|where is/g, '').trim();
+                if (context.lastPlace) place = context.lastPlace; // Use memory if "Where is it?"
+
+                if (place.length > 2) {
+                    return `Here is the location for <b>${place}</b>:<br>
+                    <a href='https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}' target='_blank' style='color:#8fb91c; font-weight:bold;'>📍 Open in Google Maps</a>`;
+                }
+            }
+
+            // 6. LOW CARBON ROUTES
+            if (lower.includes('carbon') || lower.includes('route')) {
+                return "To keep your carbon footprint low, consider taking the **LRT/MRT** trains or the **Pasig River Ferry**. Walking between Intramuros and Rizal Park is also a great zero-carbon option! 🚶‍♂️";
+            }
+
+            // 7. GENERAL SEARCH & RECOMMENDATIONS ("Best parks near QC")
+            if (lower.includes('park') || lower.includes('museum') || lower.includes('near') || lower.includes('find') || lower.length > 3) {
+                let term = lower.replace(/find|search|recommend|best|near/g, '').trim();
+                if (term.length < 2) term = "Manila";
+
+                const res = await fetch(`${CHAT_API}/api/Places?search=${encodeURIComponent(term)}`);
+                if (res.ok) {
+                    const places = await res.json();
+                    if (places.length > 0) {
+                        const p = places[0];
+                        context.lastPlace = p.name;
+                        context.lastPlaceId = p.id;
+
+                        return `I found a great match!<br><br><b>${p.name}</b> in ${p.city}<br>Rating: ⭐${p.rating.toFixed(1)} | 🏷️ ${p.priceAdult > 0 ? '₱' + p.priceAdult : 'Free'}<br>
+                        <div class="suggestion-chips">
+                            <span class="chip" onclick="askBot('Where is it?')">📍 Map</span>
+                            <span class="chip" onclick="window.location.href='/Places/Details/${p.id}'">📄 Details</span>
+                        </div>`;
+                    }
+                }
+            }
+
+            // 8. USER TRIPS (Reminders)
+            if (lower.includes('trip') || lower.includes('booking')) {
+                if (!token) return "Please <a href='/Account/Login' style='color:#8fb91c'>log in</a> to check your schedule.";
+                const res = await fetch(`${CHAT_API}/api/Reservations`, { headers: { 'Authorization': `Bearer ${token}` } });
+                if (res.ok) {
+                    const data = await res.json();
+                    const upcoming = data.filter(b => new Date(b.visitDate) >= new Date());
+                    if (upcoming.length > 0) return `You have <b>${upcoming.length} upcoming trips</b>.<br>Next stop: <b>${upcoming[0].name}</b> on ${upcoming[0].visitDate}.`;
+                    return "You have no upcoming trips. Ready to explore? 🌍";
+                }
+            }
+
+            return "I'm learning every day! Try asking about <b>itineraries</b>, <b>bike spots</b>, or <b>bookings</b>.";
+        }
+
+        // 9. PROACTIVE REMINDER ON LOAD
+        document.addEventListener('DOMContentLoaded', async () => {
+            const token = sessionStorage.getItem('token');
+            if (token) {
+                try {
+                    const res = await fetch(`${CHAT_API}/api/Reservations`, { headers: { 'Authorization': `Bearer ${token}` } });
+                    if (res.ok) {
+                        const data = await res.json();
+                        const upcoming = data.filter(b => new Date(b.visitDate) >= new Date() && b.status === 'Confirmed');
+                        if (upcoming.length > 0) {
+                            document.getElementById('chatNotif').style.display = 'block';
+                            setTimeout(() => addMessage(`🔔 Reminder: You have a trip to <b>${upcoming[0].name}</b> coming up!`, 'bot'), 3000);
+                        }
+                    }
+                } catch (e) { }
+            }
+        });
+    </script>
+
+</body>
+</html>

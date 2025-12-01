@@ -1,0 +1,377 @@
+﻿@{
+    ViewBag.Title = "Admin Dashboard";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    /* Dashboard Specific Styles */
+    .top-row { display: flex; justify-content: space-between; margin-bottom: 20px; align-items: center; }
+    .welcome { font-size: 24px; font-weight: 700; color: #2A4020; }
+
+    .searchbar { background: white; padding: 10px 15px; border-radius: 8px; border: 1px solid #eee; display: flex; align-items: center; gap: 10px; }
+    .searchbar input { border: none; outline: none; width: 200px; }
+
+    /* Stats Row */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
+    .stat-card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #e0e0e0; }
+    .stat-card .label { font-size: 13px; color: #666; font-weight: 600; margin-bottom: 5px; text-transform: uppercase; }
+    .stat-card .value { font-size: 28px; font-weight: 700; color: #2A4020; }
+
+    /* Grid Layout */
+    .dashboard-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+
+    .card { background: white; border-radius: 12px; padding: 20px; border: 1px solid #e0e0e0; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+
+    .chart-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .chart-title h4 { margin: 0; font-size: 16px; font-weight: 700; color: #333; }
+
+    .chart-container { position: relative; height: 300px; width: 100%; }
+
+    /* Left Widgets */
+    .left-widgets-row { display: flex; gap: 20px; margin-top: 20px; }
+    .left-widget { flex: 1; background: #f9f9f9; border-radius: 10px; padding: 15px; border: 1px solid #eee; }
+    .left-widget .title { font-size: 12px; font-weight: 600; margin-bottom: 10px; color: #555; }
+
+    .gauge-row { display: flex; align-items: center; gap: 15px; }
+    .gauge-value { font-size: 20px; font-weight: 700; color: #2A4020; }
+    .gauge-label { font-size: 11px; color: #888; }
+
+    /* Donut Section */
+    .donut-section { display: flex; flex-direction: column; align-items: center; }
+    .donut-chart-container { width: 200px; height: 200px; margin-bottom: 20px; position: relative; }
+
+    .donut-legend { width: 100%; }
+    .donut-legend .item { display: flex; align-items: center; font-size: 13px; color: #555; margin-bottom: 8px; }
+    .sw { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+
+    .time-filter { background: #f0f0f0; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; color: #555; }
+
+    @@media (max-width: 1000px) {
+        .dashboard-grid { grid-template-columns: 1fr; }
+        .stats { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* Tablet & Mobile */
+    @@media (max-width: 992px) {
+        /* 1. Stats: Switch to 2 columns */
+        .stats {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        /* 2. Main Grid: Stack vertically */
+        .dashboard-grid {
+            grid-template-columns: 1fr; /* Stack Chart and Donut */
+            gap: 30px;
+        }
+
+        /* Adjust card height if needed */
+        .card.right {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+    }
+
+    /* Mobile Phones */
+    @@media (max-width: 768px) {
+
+        /* 3. Top Header: Stack Welcome and Search */
+        .top-row {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 15px;
+        }
+
+        .top-right {
+            width: 100%;
+        }
+
+        .searchbar {
+            width: 100%;
+        }
+
+        .searchbar input {
+            width: 100%;
+        }
+
+        /* 4. Stats: Stack to 1 column */
+        .stats {
+            grid-template-columns: 1fr;
+        }
+
+        .stat-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+        }
+
+        /* 5. Gauges: Stack them */
+        .left-widgets-row {
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* 6. Chart sizing */
+        .chart-container {
+            height: 250px; /* Reduce height slightly */
+        }
+
+        .chart-title h4 {
+            font-size: 14px;
+        }
+    }
+</style>
+
+<div class="top-row">
+    <div class="welcome">Welcome Admin <span style="font-size:20px;">👋</span></div>
+    <div class="top-right">
+        <div class="searchbar">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input placeholder="Search" />
+        </div>
+    </div>
+</div>
+
+<div class="stats">
+    <div class="stat-card">
+        <div class="label">Reservations</div>
+        <div class="value" id="statReservations">Loading...</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">Visitors</div>
+        <div class="value" id="statVisitors">Loading...</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">Revenue</div>
+        <div class="value" id="statRevenue">Loading...</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">Average Rating</div>
+        <div class="value" id="statRating">4.8</div>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <div class="card left">
+        <div class="chart-title">
+            <h4>Total Bookings per month</h4>
+            <div class="legend">
+                <span style="width:10px;height:10px;border-radius:4px;background:#8fb91c;display:inline-block"></span> Bookings
+            </div>
+        </div>
+        <div class="chart-container">
+            <canvas id="lineChart"></canvas>
+        </div>
+        <div class="left-widgets-row">
+            <div class="left-widget">
+                <div class="title">Capacity Museum</div>
+                <div class="gauge-row">
+                    <canvas id="gauge1" width="80" height="50"></canvas>
+                    <div>
+                        <div class="gauge-value">55%</div>
+                        <div class="gauge-label">Across all museums</div>
+                    </div>
+                </div>
+            </div>
+            <div class="left-widget">
+                <div class="title">Capacity Parks</div>
+                <div class="gauge-row">
+                    <canvas id="gauge2" width="80" height="50"></canvas>
+                    <div>
+                        <div class="gauge-value">75%</div>
+                        <div class="gauge-label">Across all parks</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card right">
+        <div class="chart-title" style="width:100%;">
+            <h4>Top Destinations</h4>
+            <div class="time-filter">
+                <span class="time-badge">This Month</span>
+            </div>
+        </div>
+        <div class="donut-section">
+            <div class="donut-chart-container">
+                <canvas id="donutChart" width="180" height="180"></canvas>
+            </div>
+            <div class="donut-legend">
+                <div class="item"><span class="sw" style="background:#8fb91c"></span> National Museum (54%)</div>
+                <div class="item"><span class="sw" style="background:#c9e08f"></span> Intramuros (31%)</div>
+                <div class="item"><span class="sw" style="background:#e7f7d6"></span> Rizal Park (15%)</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const API_URL = 'https://localhost:7053';
+
+    document.addEventListener('DOMContentLoaded', function () {
+        // 1. Fetch Real Stats
+        loadDashboardStats();
+
+        // 2. Initialize Charts (Mock Data Visuals)
+        initCharts();
+    });
+
+    async function loadDashboardStats() {
+        const token = sessionStorage.getItem('token');
+        if (!token) return;
+
+        try {
+            // 1. Fetch Reservations for Booking/Visitor Stats
+            const resReservations = await fetch(`${API_URL}/api/Reservations/Admin`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (resReservations.ok) {
+                const data = await resReservations.json();
+                const totalReservations = data.length;
+
+                // Calculate Visitors (sum of guests) & Revenue (sum of paid totals)
+                let totalVisitors = 0;
+                let totalRevenue = 0;
+
+                data.forEach(r => {
+                    // Parse "Adult x2..." or use raw number if available
+                    const guestMatch = (r.tickets || "").match(/(\d+)/g);
+                    let guests = 0;
+                    if (guestMatch) guestMatch.forEach(n => guests += parseInt(n));
+                    else guests = 1; // default
+
+                    totalVisitors += guests;
+
+                    if (r.status.toLowerCase() === 'confirmed' || r.status.toLowerCase() === 'completed') {
+                        totalRevenue += (r.totalAmount || 0);
+                    }
+                });
+
+                document.getElementById('statReservations').textContent = totalReservations.toLocaleString();
+                document.getElementById('statVisitors').textContent = totalVisitors.toLocaleString();
+                document.getElementById('statRevenue').textContent = '₱ ' + totalRevenue.toLocaleString();
+            }
+
+            // 2. NEW: Fetch Places for Average Rating Stat
+            const resPlaces = await fetch(`${API_URL}/api/Places`); // Public endpoint
+            if (resPlaces.ok) {
+                const places = await resPlaces.json();
+
+                // Calculate Average of all AverageRatings
+                // Filter out places with 0 reviews so they don't drag the score down
+                const ratedPlaces = places.filter(p => p.rating > 0);
+                const totalRating = ratedPlaces.reduce((sum, p) => sum + p.rating, 0);
+                const globalAvg = ratedPlaces.length > 0 ? (totalRating / ratedPlaces.length).toFixed(1) : "0.0";
+
+                document.getElementById('statRating').textContent = globalAvg;
+            }
+
+        } catch (e) { console.error("Stats error", e); }
+    }
+
+    function initCharts() {
+        // --- Line Chart (Mock Data with Animation) ---
+        const lineCtx = document.getElementById('lineChart').getContext('2d');
+        const lineChart = new Chart(lineCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [{
+                    label: 'Bookings',
+                    data: [200, 350, 600, 930, 800, 960, 720, 610, 540, 420, 360, 220],
+                    borderColor: '#8fb91c',
+                    backgroundColor: 'rgba(143,185,28,0.08)',
+                    tension: 0.35,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: '#8fb91c',
+                    fill: true,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false }, ticks: { color: '#666' } },
+                    y: { ticks: { stepSize: 200, color: '#666' }, grid: { color: 'rgba(0,0,0,0.04)' } }
+                },
+                animation: { duration: 1200, easing: 'easeInOutQuart' },
+            }
+        });
+
+        // Scroll Effect
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        let currentMonth = 0;
+        setInterval(() => {
+            const newValue = Math.floor(Math.random() * 1000) + 200;
+            lineChart.data.labels.push(months[currentMonth % months.length] + '+');
+            lineChart.data.labels.shift();
+            lineChart.data.datasets[0].data.push(newValue);
+            lineChart.data.datasets[0].data.shift();
+            lineChart.update('active');
+            currentMonth++;
+        }, 2000);
+
+        // --- Donut Chart ---
+        const donutCtx = document.getElementById('donutChart').getContext('2d');
+        new Chart(donutCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['National Museum', 'Intramuros', 'Rizal Park'],
+                datasets: [{
+                    data: [54, 31, 15],
+                    backgroundColor: ['#8fb91c', '#c9e08f', '#e7f7d6'],
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                cutout: '70%'
+            }
+        });
+
+        // --- Gauges ---
+        drawGauge('gauge1', 55, '#8fb91c');
+        drawGauge('gauge2', 75, '#c9e08f');
+    }
+
+    function drawGauge(canvasId, targetPercent, color) {
+        const ctx = document.getElementById(canvasId).getContext('2d');
+        let value = 0;
+        const gauge = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                datasets: [{
+                    data: [0, 100],
+                    backgroundColor: [color, '#f0f3ee'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                cutout: '80%',
+                rotation: -90,
+                circumference: 180,
+                plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                responsive: false
+            }
+        });
+
+        const interval = setInterval(() => {
+            if (value >= targetPercent) clearInterval(interval);
+            else {
+                value += 2;
+                gauge.data.datasets[0].data = [value, 100 - value];
+                gauge.update();
+            }
+        }, 30);
+    }
+</script>

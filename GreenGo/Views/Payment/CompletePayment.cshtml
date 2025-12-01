@@ -1,0 +1,714 @@
+﻿@{
+    ViewBag.Title = "Complete Payment - GreenGo";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* --- STYLES (Same as before) --- */
+    body {
+        background-color: #ffffff;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .payment-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 40px 20px;
+        display: flex;
+        gap: 40px;
+    }
+
+    .main-section {
+        flex: 1;
+    }
+
+    .sidebar-section {
+        width: 320px;
+        flex-shrink: 0;
+    }
+
+    /* Progress */
+    .progress-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 50px;
+        position: relative;
+        max-width: 500px;
+    }
+
+    .progress-line {
+        position: absolute;
+        top: 15px;
+        left: 30px;
+        right: 30px;
+        height: 2px;
+        background-color: #E0E0E0;
+        z-index: 0;
+    }
+
+    .progress-line-fill {
+        height: 100%;
+        width: 100%;
+        background-color: #7CB342;
+    }
+
+    .progress-step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        z-index: 1;
+    }
+
+    .progress-circle {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        background-color: #E0E0E0;
+        color: #fff;
+    }
+
+        .progress-circle.completed {
+            background-color: #7CB342;
+        }
+
+        .progress-circle.current {
+            background-color: #7CB342;
+        }
+
+    .progress-label {
+        font-size: 13px;
+        color: #666;
+        white-space: nowrap;
+    }
+
+    .progress-step.current .progress-label {
+        font-weight: 600;
+        color: #333;
+    }
+
+    .section-header {
+        font-size: 20px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 25px;
+    }
+
+    .payment-card {
+        background-color: #FAFAFA;
+        border: 1px solid #E0E0E0;
+        border-radius: 8px;
+        padding: 25px;
+        margin-bottom: 20px;
+    }
+
+        .payment-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin: 0 0 20px 0;
+        }
+
+    .payment-method {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 15px;
+        border: 1px solid #E0E0E0;
+        border-radius: 6px;
+        margin-bottom: 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+        background-color: #fff;
+    }
+
+        .payment-method:hover {
+            border-color: #7CB342;
+            background-color: #F9FFF9;
+        }
+
+        .payment-method input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+    .payment-method-icon {
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+    }
+
+    .payment-method-text {
+        flex: 1;
+        font-size: 14px;
+        color: #333;
+        font-weight: 500;
+    }
+
+    .payment-method.selected {
+        border-color: #7CB342;
+        background-color: #F9FFF9;
+    }
+
+    .payment-method.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        background-color: #F5F5F5;
+    }
+
+    .payment-info-banner {
+        background-color: #FFF9E6;
+        border: 1px solid #FFE082;
+        border-radius: 6px;
+        padding: 12px 15px;
+        font-size: 13px;
+        color: #666;
+        display: flex;
+        align-items: start;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+        .payment-info-banner::before {
+            content: "🛡️";
+            font-size: 16px;
+        }
+
+    .card-form {
+        margin-top: 20px;
+        display: none;
+    }
+
+        .card-form.active {
+            display: block;
+        }
+
+    .form-field {
+        margin-bottom: 16px;
+    }
+
+        .form-field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+        }
+
+        .form-field input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #E0E0E0;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #333;
+            background-color: #fff;
+            box-sizing: border-box;
+        }
+
+            .form-field input:focus {
+                outline: none;
+                border-color: #7CB342;
+            }
+
+    .form-row {
+        display: flex;
+        gap: 15px;
+    }
+
+        .form-row .form-field {
+            flex: 1;
+        }
+
+    .terms-note {
+        font-size: 12px;
+        color: #666;
+        line-height: 1.6;
+        margin: 20px 0;
+    }
+
+        .terms-note a {
+            color: #1976D2;
+            text-decoration: none;
+        }
+
+    .pay-section {
+        text-align: center;
+        margin-top: 30px;
+    }
+
+    .pay-btn {
+        background-color: #7CB342;
+        color: white;
+        border: none;
+        padding: 14px 40px;
+        border-radius: 4px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        width: 100%;
+        max-width: 200px;
+    }
+
+        .pay-btn:hover {
+            background-color: #689F38;
+        }
+
+        .pay-btn:disabled {
+            background-color: #E0E0E0;
+            cursor: not-allowed;
+        }
+
+    .pay-amount {
+        display: block;
+        font-size: 20px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 15px;
+    }
+
+    /* Sidebar */
+    .summary-card {
+        background-color: #FAFAFA;
+        border: 1px solid #E0E0E0;
+        border-radius: 8px;
+        padding: 20px;
+    }
+
+        .summary-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin: 0 0 20px 0;
+        }
+
+    .summary-section {
+        margin-bottom: 20px;
+    }
+
+        .summary-section h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin: 0 0 12px 0;
+        }
+
+    .summary-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+        .summary-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+            .summary-list li span:first-child {
+                flex: 1;
+            }
+
+            .summary-list li span:last-child {
+                font-weight: 600;
+                color: #333;
+            }
+
+    .summary-divider {
+        border: none;
+        border-top: 1px solid #E0E0E0;
+        margin: 20px 0;
+    }
+
+    .summary-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 16px;
+        font-weight: 600;
+        color: #333;
+    }
+
+        .summary-total .amount {
+            color: #7CB342;
+            font-size: 18px;
+        }
+
+    /* Modal */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-box {
+        background: white;
+        padding: 40px;
+        border-radius: 16px;
+        text-align: center;
+        max-width: 400px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+
+    .success-icon {
+        font-size: 50px;
+        color: #7CB342;
+        margin-bottom: 20px;
+    }
+
+    @@media (max-width: 800px) {
+        .payment-container {
+            flex-direction: column;
+        }
+
+        .sidebar-section {
+            width: 100%;
+        }
+
+        .progress-header {
+            max-width: 100%;
+        }
+    }
+
+    /* =========================================
+       COMPLETE PAYMENT RESPONSIVENESS OVERRIDES
+       ========================================= */
+
+    /* Tablet & Mobile */
+    @@media (max-width: 992px) {
+        /* 1. LAYOUT: Stack Columns */
+        .payment-container {
+            flex-direction: column;
+            padding: 20px 15px;
+            gap: 30px;
+        }
+
+        .main-section {
+            order: 1; /* Form first */
+            width: 100%;
+        }
+
+        .sidebar-section {
+            order: 2; /* Summary last */
+            width: 100%;
+        }
+    }
+
+    /* Mobile Phones */
+    @@media (max-width: 768px) {
+
+        /* 2. PROGRESS BAR */
+        .progress-header {
+            margin-bottom: 30px;
+            padding: 0 10px;
+        }
+
+        .progress-line {
+            left: 20px;
+            right: 20px;
+        }
+
+        .progress-label {
+            font-size: 11px; /* Smaller font */
+        }
+
+        /* 3. CARD FORM INPUTS */
+        .form-row {
+            /* Keep Expiry and CVV side-by-side on mobile, it usually fits */
+            gap: 10px;
+        }
+
+        .form-field input {
+            font-size: 16px; /* Prevent iOS zoom on focus */
+            padding: 12px;
+        }
+
+        /* 4. PAYMENT METHOD */
+        .payment-method {
+            padding: 12px;
+        }
+
+        .payment-method-text {
+            font-size: 13px;
+        }
+
+        /* 5. SUMMARY CARD */
+        .summary-card {
+            background: #fff; /* Make it look cleaner on mobile */
+            border: 1px solid #eee;
+            box-shadow: none;
+        }
+
+        /* 6. MODAL (Success Popup) */
+        .modal-box {
+            width: 90%;
+            padding: 30px 20px;
+        }
+
+        .pay-btn {
+            width: 100%; /* Full width pay button */
+            max-width: none;
+        }
+    }
+</style>
+
+<div class="payment-container">
+    <div class="main-section">
+        <div class="progress-header">
+            <div class="progress-line"><div class="progress-line-fill"></div></div>
+            <div class="progress-step completed"><div class="progress-circle completed">✓</div><span class="progress-label">Booking</span></div>
+            <div class="progress-step completed"><div class="progress-circle completed">✓</div><span class="progress-label">Info</span></div>
+            <div class="progress-step current"><div class="progress-circle current">3</div><span class="progress-label">Pay</span></div>
+        </div>
+
+        <h1 class="section-header">Complete Payment</h1>
+
+        <form id="paymentForm">
+            <div class="payment-card">
+                <h3>Choose Payment Method</h3>
+                <div class="payment-info-banner">All your information is fully encrypted, secure, and protected</div>
+
+                <label class="payment-method disabled">
+                    <input type="radio" name="paymentMethod" value="gcash" disabled>
+                    <span class="payment-method-icon">📱</span>
+                    <span class="payment-method-text">Gcash (Maintenance)</span>
+                </label>
+
+                <label class="payment-method selected" id="cardMethod">
+                    <input type="radio" name="paymentMethod" value="card" checked>
+                    <span class="payment-method-icon">💳</span>
+                    <span class="payment-method-text">Credit/Debit Card</span>
+                </label>
+
+                <div class="card-form active" id="cardForm">
+                    <div class="form-field">
+                        <label>Card Number</label>
+                        <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19" required>
+                    </div>
+                    <div class="form-field">
+                        <label>Cardholder Name</label>
+                        <input type="text" id="cardName" placeholder="JOHN DOE" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-field">
+                            <label>Expiry Date</label>
+                            <input type="text" id="expiryDate" placeholder="MM/YY" maxlength="5" required>
+                        </div>
+                        <div class="form-field">
+                            <label>Security Code</label>
+                            <input type="text" id="cvv" placeholder="CVV" maxlength="4" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="terms-note">By clicking "Pay", you accept our <a href="#">Terms & Conditions</a>.</div>
+            </div>
+
+            <div class="pay-section">
+                <span class="pay-amount" id="payAmountBtn">₱0.00</span>
+                <button type="submit" class="pay-btn" id="payBtn">Pay</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="sidebar-section">
+        <div class="summary-card">
+            <h3 id="placeName">Loading...</h3>
+            <div class="summary-section">
+                <h4>Booking Summary</h4>
+                <ul class="summary-list" id="booking-summary-list">
+                    <li>Loading details...</li>
+                </ul>
+            </div>
+            <hr class="summary-divider" />
+            <div class="summary-total">
+                <span>Total</span>
+                <span class="amount" id="summaryTotal">₱0.00</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="successModal">
+    <div class="modal-box">
+        <div class="success-icon"><i class="fas fa-check-circle"></i></div>
+        <h2>Payment Successful!</h2>
+        <p style="color:#666; margin-bottom:20px;">Your booking is confirmed. Enjoy your trip!</p>
+        <button class="pay-btn" onclick="window.location.href='@Url.Action("Bookings", "UserProfile")'">Go to My Bookings</button>
+    </div>
+</div>
+
+
+@section scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        // ⚠️ IMPORTANT: Make sure this matches your Backend Port!
+        // If your URL is localhost:44342, change this to '' (empty string) to use relative path.
+        const API_URL = 'https://localhost:7053';
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const resId = urlParams.get('reservationId');
+
+        $(document).ready(function () {
+            // 1. Check ID
+            if (!resId) {
+                $('#booking-summary-list').html('<li style="color:red">Error: No Booking ID</li>');
+                return;
+            }
+
+            // 2. Load Data
+            loadBookingDetails();
+
+            // --- INPUT FORMATTING ---
+            $('#cardNumber').on('input', function () {
+                var v = $(this).val().replace(/\s/g, '').replace(/\D/g, '');
+                var f = v.match(/.{1,4}/g)?.join(' ') || v;
+                $(this).val(f);
+            });
+            $('#expiryDate').on('input', function () {
+                var v = $(this).val().replace(/\D/g, '');
+                if (v.length >= 2) v = v.slice(0, 2) + '/' + v.slice(2, 4);
+                $(this).val(v);
+            });
+            $('#cvv').on('input', function () {
+                $(this).val($(this).val().replace(/\D/g, ''));
+            });
+
+            // --- PAYMENT SUBMIT ---
+            $('#paymentForm').on('submit', async function (e) {
+                e.preventDefault();
+
+                if ($('#cardNumber').val().length < 13) { alert('Invalid Card'); return; }
+
+                $('#payBtn').prop('disabled', true).text('Sending OTP...');
+
+                const contactEmail = sessionStorage.getItem('contact_email');
+                const token = sessionStorage.getItem('token');
+
+                if (!token) {
+                    alert("Session expired. Please login again.");
+                    window.location.href = '/Account/Login';
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`${API_URL}/api/Reservations/${resId}/send-otp`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ email: contactEmail })
+                    });
+
+                    if (response.ok) {
+                        window.location.href = `/Payment/EmailVerification?reservationId=${resId}`;
+                    } else {
+                        const errData = await response.json().catch(() => ({}));
+                        alert("Failed: " + (errData.message || "Backend Error"));
+                        $('#payBtn').prop('disabled', false).text('Pay');
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert("Connection error. Check console (F12).");
+                    $('#payBtn').prop('disabled', false).text('Pay');
+                }
+            });
+        });
+
+        // --- FIX: BETTER LOADING FUNCTION ---
+        async function loadBookingDetails() {
+            const token = sessionStorage.getItem('token');
+
+            if (!token) {
+                $('#booking-summary-list').html('<li style="color:red">Not Logged In</li>');
+                $('#placeName').text('Error');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/api/Reservations/${resId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    renderSummary(data);
+                } else {
+                    // Show error in sidebar
+                    const status = res.status;
+                    $('#booking-summary-list').html(`<li style="color:red">API Error: ${status}</li>`);
+                    console.error("API Error:", res);
+                }
+            } catch (e) {
+                console.error("Fetch failed:", e);
+                $('#booking-summary-list').html('<li style="color:red">Connection Failed</li>');
+            }
+        }
+
+        function renderSummary(data) {
+            $('#placeName').text(data.destination.name);
+
+            const list = $('#booking-summary-list');
+            list.empty();
+
+            const dateObj = new Date(data.reservationDate);
+            list.append(`<li><span>Date</span><span>${dateObj.toLocaleDateString('en-GB')}</span></li>`);
+            list.append(`<li><span>Time</span><span>${data.reservationTime}</span></li>`);
+
+            // Guests
+            const adults = parseInt(sessionStorage.getItem('booking_adults') || 0);
+            const youth = parseInt(sessionStorage.getItem('booking_youth') || 0);
+            const children = parseInt(sessionStorage.getItem('booking_children') || 0);
+
+            if (adults > 0) list.append(`<li><span>Adults</span><span>x${adults}</span></li>`);
+            if (youth > 0) list.append(`<li><span>Youth</span><span>x${youth}</span></li>`);
+            if (children > 0) list.append(`<li><span>Children</span><span>x${children}</span></li>`);
+            // Fallback if storage is empty but API has total
+            if (adults + youth + children === 0) list.append(`<li><span>Guests</span><span>x${data.numberOfParticipants}</span></li>`);
+
+            // Calculation
+            let grandTotal = (data.destination.entranceFee || 0) * data.numberOfParticipants;
+            let activities = data.reservationActivities || (data.activity ? [data.activity] : []);
+
+            if (activities.length > 0) {
+                list.append(`<li style="margin-top:10px; font-weight:600; color:#333;">Activities:</li>`);
+                activities.forEach(item => {
+                    const act = item.activity || item;
+                    const qty = item.quantity || data.numberOfParticipants;
+                    const price = act.fee || act.price || 0;
+                    const total = price * qty;
+                    grandTotal += total;
+                    list.append(`<li><span>${act.activityName || act.name} (x${qty})</span><span>₱${total.toLocaleString()}</span></li>`);
+                });
+            }
+
+            const fmt = '₱' + grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2 });
+            $('#summaryTotal').text(fmt);
+            $('#payAmountBtn').text(fmt);
+        }
+    </script>
+}

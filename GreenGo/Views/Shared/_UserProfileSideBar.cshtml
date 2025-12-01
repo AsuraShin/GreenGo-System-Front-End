@@ -1,0 +1,253 @@
+﻿@* Sidebar partial for UserProfile pages *@
+
+
+<style>
+
+    /* Mobile & Tablet Portrait */
+    @@media (max-width: 992px) {
+
+        /* 1. Reset Sidebar Container */
+        .sidebar {
+            width: 100% !important; /* Override fixed width */
+            min-height: auto;
+            height: auto;
+            position: relative; /* Stop sticky behavior */
+            margin-bottom: 20px;
+            border-right: none;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+        }
+
+        /* 2. Compact Profile Section */
+        .profile-card {
+            display: flex;
+            flex-direction: row; /* Side-by-side image and name */
+            align-items: center;
+            justify-content: flex-start;
+            padding: 15px;
+            gap: 15px;
+            text-align: left;
+            background: #f9f9f9;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .profile-avatar-container {
+            margin: 0; /* Remove auto margins */
+        }
+
+        /* Shrink image slightly */
+        #profileImageDisplay, .profile-avatar {
+            width: 60px !important;
+            height: 60px !important;
+        }
+
+        .profile-name {
+            font-size: 18px;
+            margin: 0;
+            text-align: left;
+        }
+
+        .update-info-link {
+            display: none; /* Hide 'Update Info' link to save space, they can click Settings */
+        }
+
+        /* Hide the 'Dashboard' title on mobile */
+        .sidebar-title {
+            display: none;
+        }
+
+        /* 3. Transform Menu to Horizontal Scroll */
+        .sidebar-menu {
+            display: flex;
+            flex-direction: row;
+            overflow-x: auto;       /* Enable horizontal scroll */
+            white-space: nowrap;    /* Prevent wrapping */
+            gap: 10px;
+            padding-bottom: 5px;    /* Space for scrollbar */
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Hide scrollbar visually */
+        .sidebar-menu::-webkit-scrollbar { display: none; }
+
+        .menu-item {
+            flex: 0 0 auto; /* Don't shrink buttons */
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 10px 16px;
+            margin-bottom: 0; /* Remove vertical spacing */
+        }
+
+        /* 4. Icon Adjustments */
+        .chevron-icon {
+            display: none; /* Hide the right arrow > */
+        }
+
+        .menu-item-left {
+            gap: 8px;
+        }
+
+        .menu-text {
+            font-size: 14px;
+        }
+
+        /* Highlight active state better on mobile */
+        .menu-item:hover, .menu-item:active {
+            background-color: #f0f4e8;
+            border-color: #8fb91c;
+        }
+    }
+</style>
+
+<link rel="stylesheet" href="~/Content/CSS/UserSidebar.css" />
+
+<div class="sidebar">
+    <div class="sidebar-title">Dashboard</div>
+
+    <div class="profile-card">
+        <div class="profile-avatar-container" style="position: relative; cursor: pointer;" onclick="document.getElementById('imageUpload').click()">
+
+            <img id="profileImageDisplay" src="" alt="Profile"
+                 style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; display: none; border: 2px solid #7cb342;" />
+
+            <div id="defaultProfileIcon" class="profile-avatar">
+                <svg class="avatar-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="8" r="6" />
+                    <path d="M2 20c0-4 8-6 10-6s10 2 10 6" />
+                </svg>
+            </div>
+
+            <div style="position: absolute; bottom: 0; right: 0; background: #7cb342; color: white; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+                <i class="fa-solid fa-camera" style="font-size: 12px;"></i>
+            </div>
+        </div>
+
+        <input type="file" id="imageUpload" style="display: none;" accept="image/*" onchange="uploadImage(this)" />
+
+        <div class="profile-name" id="sidebarName">Loading...</div>
+
+        <a href="@Url.Action("Profile", "UserProfile")" class="update-info-link">
+            Update Personal Info
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </a>
+    </div>
+
+    <nav class="sidebar-menu">
+        <a href="@Url.Action("Bookings", "UserProfile")" class="menu-item">
+            <div class="menu-item-left"><i class="fa-regular fa-calendar menu-icon"></i><span class="menu-text">Bookings</span></div>
+            <i class="fa-solid fa-chevron-right chevron-icon"></i>
+        </a>
+        <a href="@Url.Action("Reviews", "UserProfile")" class="menu-item">
+            <div class="menu-item-left"><i class="fa-regular fa-star menu-icon"></i><span class="menu-text">Reviews</span></div>
+            <i class="fa-solid fa-chevron-right chevron-icon"></i>
+        </a>
+        <a href="@Url.Action("Bookmarks", "UserProfile")" class="menu-item">
+            <div class="menu-item-left"><i class="fa-regular fa-bookmark menu-icon"></i><span class="menu-text">Bookmark</span></div>
+            <i class="fa-solid fa-chevron-right chevron-icon"></i>
+        </a>
+        <a href="@Url.Action("Settings", "UserProfile")" class="menu-item">
+            <div class="menu-item-left"><i class="fa-regular fa-gear menu-icon"></i><span class="menu-text">Settings</span></div>
+            <i class="fa-solid fa-chevron-right chevron-icon"></i>
+        </a>
+        <a href="@Url.Action("Help", "UserProfile")" class="menu-item">
+            <div class="menu-item-left"><i class="fa-regular fa-circle-question menu-icon"></i><span class="menu-text">Help</span></div>
+            <i class="fa-solid fa-chevron-right chevron-icon"></i>
+        </a>
+    </nav>
+</div>
+
+<script>
+    // ⚠️ MATCH YOUR BACKEND PORT (7053)
+    const SIDEBAR_API_URL = 'https://localhost:7053';
+
+    // 1. Load Sidebar Info on Page Load
+    document.addEventListener('DOMContentLoaded', async function() {
+        const token = sessionStorage.getItem('token');
+        if (!token) return;
+
+        try {
+            const response = await fetch(`${SIDEBAR_API_URL}/api/profile`, {
+                method: 'GET',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+
+                // Update Name
+                const nameElement = document.getElementById('sidebarName');
+                if(nameElement) nameElement.textContent = data.fullName || "User";
+
+                // Update Image
+                updateImageDisplay(data.profilePictureUrl);
+            }
+        } catch (error) {
+            console.error("Sidebar error:", error);
+        }
+    });
+
+    // 2. Helper to toggle between Icon and Image
+    function updateImageDisplay(url) {
+        const img = document.getElementById('profileImageDisplay');
+        const icon = document.getElementById('defaultProfileIcon');
+
+        if (url) {
+            // Add timestamp to force reload image if changed
+            img.src = `${SIDEBAR_API_URL}${url}?t=${new Date().getTime()}`;
+            img.style.display = 'block';
+            icon.style.display = 'none';
+        } else {
+            img.style.display = 'none';
+            icon.style.display = 'flex';
+        }
+    }
+
+    // 3. Upload Function
+    async function uploadImage(input) {
+        if (input.files && input.files[0]) {
+            const file = input.files[0];
+            const token = sessionStorage.getItem('token');
+
+            // Create FormData to send file
+            const formData = new FormData();
+            formData.append('file', file);
+
+            // Visual feedback
+            document.getElementById('sidebarName').textContent = "Uploading...";
+
+            try {
+                const response = await fetch(`${SIDEBAR_API_URL}/api/profile/upload-image`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                        // Note: fetch automatically sets Content-Type for FormData
+                    },
+                    body: formData
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    updateImageDisplay(data.imageUrl); // Show new image immediately
+
+                    // Refresh name
+                    // We try to grab it from the Profile page input if it exists, otherwise reload
+                    const nameInput = document.getElementById('fullName');
+                    const name = nameInput ? nameInput.value : "User";
+                    document.getElementById('sidebarName').textContent = name;
+
+                    // Optional: Alert success
+                    // alert("Profile picture updated!");
+                } else {
+                    alert("Upload failed.");
+                }
+            } catch (error) {
+                console.error("Upload error:", error);
+                alert("Connection error.");
+            }
+        }
+    }
+</script>

@@ -1,0 +1,356 @@
+﻿@{
+    ViewBag.Title = "Sign Up - GreenGo";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+            background: #ffffff;
+            min-height: 100vh;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        ::placeholder {
+            color: #bfbfbf;
+            opacity: 1;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #ffffff;
+            padding: 0 20px;
+            overflow: hidden;
+        }
+
+        .form-wrapper {
+            width: 100%;
+            max-width: 420px;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 0 12px rgba(0, 0, 0, 0.05);
+            padding: 35px 40px;
+        }
+
+        .form-title {
+            text-align: center;
+            font-size: 28px;
+            font-weight: 700;
+            color: #0a2447;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+            .form-group label {
+                display: block;
+                margin-bottom: 6px;
+                color: #333;
+                font-weight: 500;
+                font-size: 14px;
+            }
+
+            .form-group input {
+                width: 100%;
+                padding: 12px 14px;
+                border: 1px solid #dcdcdc;
+                border-radius: 25px;
+                font-size: 14px;
+                outline: none;
+                transition: all 0.3s;
+            }
+
+                .form-group input:focus {
+                    border-color: #8fb91c;
+                }
+
+        .btn-submit {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 25px;
+            font-size: 15px;
+            font-weight: 600;
+            background: #8fb91c;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+            .btn-submit:hover {
+                background: #7da619;
+            }
+
+        .login-section {
+            text-align: center;
+            margin-top: 25px;
+        }
+
+            .login-section p {
+                color: #555;
+                margin-bottom: 10px;
+                font-size: 14px;
+            }
+
+        .btn-login {
+            width: 100%;
+            padding: 13px;
+            border-radius: 25px;
+            background: #fff;
+            color: #8fb91c;
+            border: 1.5px solid #8fb91c;
+            font-weight: 600;
+            font-size: 15px;
+            text-decoration: none;
+            transition: 0.3s;
+            display: inline-block;
+        }
+
+            .btn-login:hover {
+                background: #8fb91c;
+                color: #fff;
+            }
+
+        .terms-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #555;
+        }
+
+            .terms-group input[type="checkbox"] {
+                width: auto; /* Reset width for checkbox */
+                margin-top: 4px;
+                cursor: pointer;
+                accent-color: #8fb91c;
+            }
+
+            .terms-group a {
+                color: #8fb91c;
+                text-decoration: none;
+                font-weight: 600;
+            }
+
+            @@media (max-width: 480px) {
+                .form-wrapper {
+                    padding: 25px 20px;
+                    box-shadow: none;
+                }
+                .form-title { font-size: 24px; }
+            }
+
+
+        .btn-submit:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Mobile Phones */
+    @@media (max-width: 480px) {
+
+        body {
+            height: auto; /* Remove fixed height */
+            min-height: 100vh;
+            overflow-y: auto; /* Ensure scrollbar works */
+        }
+
+        .main-content {
+            align-items: flex-start; /* Start from top, don't center vertically */
+            padding-top: 40px; /* Add space at top */
+            padding-bottom: 40px; /* Add space at bottom for scrolling */
+            height: auto; /* Remove fixed height constraint */
+            overflow: visible; /* Let content flow */
+        }
+
+        /* 2. Form Container */
+        .form-wrapper {
+            padding: 30px 20px;
+            box-shadow: none;
+            border: 1px solid #eee;
+            width: 100%;
+        }
+
+        .form-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        /* 3. Input Fields (iOS Zoom Fix) */
+        .form-group input {
+            font-size: 16px; /* Prevents auto-zoom on iPhone */
+            padding: 12px 15px;
+        }
+
+        /* 4. Terms & Conditions Alignment */
+        .terms-group {
+            align-items: flex-start; /* Align checkbox with top line of text */
+        }
+
+        .terms-group input {
+            margin-top: 4px; /* Visual alignment */
+        }
+
+        .terms-group label {
+            font-size: 12px; /* Slightly smaller text to fit better */
+            line-height: 1.5;
+        }
+
+        /* 5. Buttons */
+        .btn-submit, .btn-login {
+            width: 100%;
+            padding: 14px; /* Taller touch target */
+            font-size: 16px;
+        }
+    }
+    </style>
+</head>
+
+<body>
+    <div class="main-content">
+        <div class="form-wrapper">
+            <h1 class="form-title">Create your account</h1>
+
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="fullname">What should we call you?</label>
+                    <input type="text" id="fullname" placeholder="Enter your profile name" autocomplete="name" />
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email address</label>
+                    <input type="email" id="email" placeholder="Email" autocomplete="email" />
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Password" autocomplete="new-password" />
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm password</label>
+                    <input type="password" id="confirmPassword" placeholder="Confirm your Password" autocomplete="new-password" />
+                </div>
+
+                <div class="terms-group">
+                    <input type="checkbox" id="termsCheck" onchange="toggleSubmitButton()">
+                    <label for="termsCheck">
+                        I agree to the <a href="@Url.Action("GeneralTerms", "Home")" target="_blank">Terms & Conditions</a>
+                        and <a href="@Url.Action("PrivacyPolicy", "Home")" target="_blank">Privacy Policy</a>.
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-submit">Sign Up</button>
+            </form>
+
+            <div class="login-section">
+                <p>Already have an account?</p>
+                <a href="@Url.Action("Login", "Account")" class="btn-login">Log in</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'https://localhost:7053'; // Your backend URL
+
+        function toggleSubmitButton() {
+            const check = document.getElementById('termsCheck');
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = !check.checked;
+        }
+
+    document.getElementById("registerForm").addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        if (!document.getElementById('termsCheck').checked) {
+            alert("Please accept the Terms & Conditions to proceed.");
+            return;
+        }
+
+        const password = document.getElementById("password").value;
+        const confirmPassword = document.getElementById("confirmPassword").value;
+        const email = document.getElementById("email").value;
+        const fullname = document.getElementById("fullname").value;
+
+        // Regular expression: at least 8 characters, 1 uppercase, 1 number
+        const passwordPattern = /^(?=.*[A-Z])(?=.*\d).{8,}$/;
+
+        if (!passwordPattern.test(password)) {
+            alert("Password must be at least 8 characters long and include at least one uppercase letter and one number.");
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            alert("Passwords do not match.");
+            return;
+        }
+
+        // Create username from email (everything before the @@ symbol)
+        const username = email.split('@@')[0];
+
+        // Prepare registration data
+        const userData = {
+            username: username,
+            email: email,
+            password: password,
+            fullName: fullname,
+            phoneNumber: null
+        };
+
+        const btn = document.getElementById('submitBtn');
+        btn.textContent = "Creating Account...";
+        btn.disabled = true;
+
+        try {
+            const response = await fetch(`${API_URL}/api/auth/register`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(userData)
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                alert('Registration successful! Please login with your credentials.');
+                window.location.href = '@Url.Action("Login", "Account")';
+            } else {
+                alert('Registration failed: ' + (data.message || 'Please try again.'));
+                btn.textContent = "Sign Up";
+                btn.disabled = false;
+            }
+        } catch (error) {
+            console.error('Registration error:', error);
+            alert('Connection error. Please make sure the backend is running.');
+            btn.textContent = "Sign Up";
+            btn.disabled = false;
+        }
+    });
+    </script>
+
+</body>
+</html>

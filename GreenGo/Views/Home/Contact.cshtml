@@ -1,0 +1,376 @@
+﻿﻿@{
+    ViewBag.Title = "Contact Us - GreenGo";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .contact-section {
+        background-color: #ffffff;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .contact-container {
+        text-align: center;
+        padding: 80px 20px 100px;
+        flex: 1;
+    }
+
+        .contact-container h2 {
+            font-size: 36px;
+            font-weight: 600;
+            color: #000;
+            margin-bottom: 10px;
+        }
+
+        .contact-container > p {
+            color: #666;
+            font-size: 15px;
+            margin-bottom: 50px;
+        }
+
+    .contact-info-card {
+        background: linear-gradient(135deg, #a8c842 0%, #99b838 100%);
+        border-radius: 16px;
+        width: 340px;
+        margin: 0 auto;
+        padding: 45px 35px;
+        text-align: left;
+        color: #fff;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .contact-info-card h3 {
+            font-size: 20px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .contact-info-card > p {
+            color: rgba(255, 255, 255, 0.85);
+            margin-bottom: 35px;
+            font-size: 14px;
+        }
+
+    .contact-detail {
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        font-size: 14px;
+    }
+
+        .contact-detail i {
+            margin-right: 12px;
+            font-size: 16px;
+            width: 18px;
+        }
+
+    .social-icons {
+        margin-top: 35px;
+        display: flex;
+        gap: 15px;
+    }
+
+        .social-icons a {
+            color: white;
+            font-size: 18px;
+            transition: opacity 0.3s;
+        }
+
+            .social-icons a:hover {
+                opacity: 0.7;
+            }
+
+    /* Decorative circles on bottom right */
+    .circle-decoration {
+        position: absolute;
+        bottom: -40px;
+        right: -40px;
+        width: 150px;
+        height: 150px;
+        background: radial-gradient(circle at 30% 30%, rgba(90, 110, 40, 0.6), rgba(60, 80, 30, 0.8));
+        border-radius: 50%;
+        z-index: 1;
+    }
+
+        .circle-decoration::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 90px;
+            height: 90px;
+            background: radial-gradient(circle at 30% 30%, rgba(110, 130, 50, 0.5), rgba(70, 90, 35, 0.7));
+            border-radius: 50%;
+        }
+
+    /* ===== FOOTER ===== */
+    .footer {
+        background: #5a7a2a;
+        color: white;
+        padding: 50px 60px 25px;
+        margin-top: 55px;
+    }
+
+    .footer-content {
+        max-width: 1280px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1.3fr 2fr;
+        gap: 50px;
+        padding-bottom: 30px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .footer-section h3 {
+        font-size: 18px;
+        margin-bottom: 20px;
+        font-weight: 600;
+    }
+
+    .footer-section p {
+        font-size: 14px;
+        color: rgba(255, 255, 255, 0.85);
+        line-height: 1.6;
+    }
+
+    .footer-links {
+        list-style: none;
+    }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+            .footer-links a:hover {
+                color: #fff;
+                padding-left: 5px;
+            }
+
+    .newsletter-input {
+        display: flex;
+        margin-top: 16px;
+    }
+
+        .newsletter-input input {
+            flex: 1;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 6px 0 0 6px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .newsletter-input button {
+            padding: 12px 28px;
+            background: #8fb91c;
+            color: white;
+            border: none;
+            border-radius: 0 6px 6px 0;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+            .newsletter-input button:hover {
+                background: #7da619;
+            }
+
+    .social-icons {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    .social-icon {
+        width: 36px;
+        height: 36px;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+        .social-icon:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+
+    /* Tablet & Mobile */
+    @@media (max-width: 992px) {
+        .contact-container {
+            padding: 50px 20px; /* Reduce top/bottom padding */
+        }
+
+        .contact-info-card {
+            /* Fix the hardcoded width */
+            width: 100%;
+            max-width: 340px; /* Keep the original design look, but allow shrinking */
+        }
+    }
+
+    /* Mobile Phones */
+    @@media (max-width: 768px) {
+
+        /* 1. Contact Card Adjustments */
+        .contact-info-card {
+            padding: 30px 20px; /* Less internal padding for small screens */
+        }
+
+        .contact-info-card h3 {
+            font-size: 18px;
+        }
+
+        /* 2. Typography Scaling */
+        .contact-container h2 {
+            font-size: 28px; /* Smaller title */
+        }
+
+        .contact-container > p {
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        /* 3. Footer Stacking (Standard Fix) */
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            text-align: center;
+        }
+
+        .footer-section {
+            padding: 0 10px;
+        }
+
+        .social-icons {
+            justify-content: center;
+        }
+
+        /* Newsletter Input Stacking */
+        .newsletter-input {
+            flex-direction: column;
+        }
+
+        .newsletter-input input {
+            border-radius: 6px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .newsletter-input button {
+            border-radius: 6px;
+            width: 100%;
+        }
+
+        /* Ensure the footer doesn't hug the content above it too tightly */
+        .footer {
+            margin-top: 0;
+            padding-top: 40px;
+        }
+    }
+</style>
+
+<main class="contact-section">
+    <div class="contact-container">
+        <h2>Contact Us</h2>
+        <p>Any question or remarks? Just write us a message!</p>
+
+        <div class="contact-info-card">
+            <h3>Contact Information</h3>
+            <p>Say something to start a live chat!</p>
+
+            <div class="contact-detail">
+                <i class="fa fa-phone"></i>
+                <span>+1079 3456 789</span>
+            </div>
+
+            <div class="contact-detail">
+                <i class="fa fa-envelope"></i>
+                <span>GreengoAYS@gmail.com</span>
+            </div>
+
+            <div class="contact-detail">
+                <i class="fa fa-map-marker"></i>
+                <span>673 Quirino Hwy, Novaliches, Quezon City, Metro Manila</span>
+            </div>
+
+            <div class="social-icons">
+                <a href="#"><i class="fa fa-twitter"></i></a>
+                <a href="#"><i class="fa fa-instagram"></i></a>
+                <a href="#"><i class="fa fa-facebook"></i></a>
+                <a href="#"><i class="fa fa-linkedin"></i></a>
+            </div>
+
+            <div class="circle-decoration"></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Company</h3>
+                <p>Travel help companies manage payments easily</p>
+                <div class="social-icons">
+                    <div class="social-icon">in</div>
+                    <div class="social-icon">IG</div>
+                    <div class="social-icon">tw</div>
+                    <div class="social-icon">yt</div>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h3>Company</h3>
+                <ul class="footer-links">
+                    <li><a href="@Url.Action("About", "Home")">About Us</a></li>
+                    <li><a href="#">Careers</a></li>
+                    <li><a href="#">Sustainability</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Destinations</h3>
+                <ul class="footer-links">
+                    <li><a href="#">Manila</a></li>
+                    <li><a href="#">Pasay City</a></li>
+                    <li><a href="#">Quezon City</a></li>
+                    <li><a href="#">Taguig</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Terms of Use</h3>
+                <ul class="footer-links">
+                    <li><a href="@Url.Action("GeneralTerms", "Home")">General Terms of Use</a></li>
+                    <li><a href="@Url.Action("PrivacyPolicy", "Home")">Privacy Policy</a></li>
+
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Join Our Newsletter</h3>
+                <div class="newsletter-input">
+                    <input type="email" placeholder="Your email address" />
+                    <button>Subscribe</button>
+                </div>
+                <p style="margin-top: 12px; font-size: 12px;">* We'll send you weekly updates for your better tour packages.</p>
+            </div>
+        </div>
+    </div>
+</main>

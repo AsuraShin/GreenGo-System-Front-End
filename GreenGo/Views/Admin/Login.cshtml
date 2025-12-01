@@ -1,0 +1,275 @@
+﻿@{
+    ViewBag.Title = "Admin Login - GreenGo";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section styles {
+    <style>
+        body {
+            background-color: #f7f7f7;
+            margin: 0; /* Reset margin */
+        }
+
+        .admin-login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: calc(100vh - 80px); /* Subtract header height if needed, or use 100vh */
+            padding: 20px;
+        }
+
+        .admin-login-card {
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 400px; /* Desktop max width */
+            transition: all 0.3s ease;
+        }
+
+        .admin-login-card h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #2A4020;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        input[type="text"], input[type="password"], input[type="email"] {
+            width: 100%;
+            padding: 12px 40px 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s ease;
+            box-sizing: border-box; /* Critical for responsive width */
+            background-color: #fafafa;
+        }
+
+        input:focus {
+            border-color: #8fb91c;
+            background-color: #fff;
+        }
+
+        .toggle-password {
+            position: absolute;
+            top: 36px; /* Adjusted for larger input padding */
+            right: 15px;
+            cursor: pointer;
+            color: #999;
+            font-size: 18px;
+        }
+
+        .login-btn {
+            width: 100%;
+            background-color: #8fb91c;
+            color: #fff;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            background-color: #7da619;
+        }
+
+        .signup-link {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .signup-link a {
+            color: #8fb91c;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .error-message {
+            color: #d32f2f;
+            font-size: 13px;
+            margin-top: 15px;
+            display: none;
+            text-align: center;
+            background: #fdecea;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #fadbd8;
+        }
+
+        .error-message.visible {
+            display: block;
+        }
+
+       /* Mobile Phones */
+    @@media (max-width: 480px) {
+
+        /* 1. Container Alignment */
+        .admin-login-container {
+            align-items: flex-start; /* Move form to top */
+            padding: 40px 20px; /* Give it some breathing room from top */
+            height: auto; /* Allow scrolling */
+            min-height: 100vh;
+        }
+
+        /* 2. Card Adjustments */
+        .admin-login-card {
+            padding: 30px 20px;
+            box-shadow: none;
+            border: 1px solid #eee;
+            border-top: 4px solid #8fb91c; /* Keep the green accent */
+        }
+
+        /* 3. Typography */
+        .admin-login-card h2 {
+            font-size: 22px;
+            margin-bottom: 20px;
+        }
+
+        /* 4. Inputs (iOS Zoom Fix) */
+        input[type="text"], input[type="password"], input[type="email"] {
+            font-size: 16px;
+            padding: 12px 40px 12px 15px; /* Keep padding for eye icon */
+        }
+
+        .toggle-password {
+            top: 38px; /* Adjust position slightly if needed */
+        }
+
+        /* 5. Button */
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+        }
+    }
+    </style>
+}
+}
+
+<div class="admin-login-container">
+    <div class="admin-login-card">
+        <h2>Admin Login</h2>
+
+        <form id="adminLoginForm" onsubmit="return handleAdminLogin(event)">
+            <div class="form-group">
+                <label for="email">Email address</label>
+                <input type="text" id="email" name="email" placeholder="Enter your email" required />
+            </div>
+
+            <div class="form-group">
+                <label for="password">Your password</label>
+                <input type="password" id="password" name="password" placeholder="Enter password" required />
+                <span class="toggle-password" onclick="togglePassword()">👁️</span>
+            </div>
+
+            <button type="submit" class="login-btn">Log in</button>
+
+            <div class="signup-link">
+                Don't have an account?
+                <a href="@Url.Action("AdminSignup", "Admin")">Create Admin</a>
+            </div>
+
+            <div class="error-message" id="adminError"></div>
+        </form>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        const API_URL = 'https://localhost:7053'; // ⚠️ MATCH YOUR BACKEND PORT
+
+        function togglePassword() {
+            const password = document.getElementById("password");
+            const toggleIcon = document.querySelector(".toggle-password");
+
+            if (password.type === "password") {
+                password.type = "text";
+                toggleIcon.textContent = "🙈";
+            } else {
+                password.type = "password";
+                toggleIcon.textContent = "👁️";
+            }
+        }
+
+        async function handleAdminLogin(event) {
+            event.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const errorBox = document.getElementById('adminError');
+
+            errorBox.classList.remove('visible');
+
+            try {
+                // 1. Call Backend API
+                const response = await fetch(`${API_URL}/api/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ usernameOrEmail: email, password: password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // 2. SECURITY CHECK: Is this user an Admin?
+                    if (data.userType !== 'admin') {
+                        errorBox.textContent = "Access Denied: You do not have admin privileges.";
+                        errorBox.classList.add('visible');
+                        return;
+                    }
+
+                    // 3. Save Token & Bridge
+                    sessionStorage.setItem('token', data.token);
+                    sessionStorage.setItem('userId', data.userId);
+                    sessionStorage.setItem('username', data.username);
+                    sessionStorage.setItem('userType', 'admin');
+
+                    // Call the Bridge
+                    const formData = new URLSearchParams();
+                    formData.append('token', data.token);
+                    formData.append('username', data.username);
+
+                    await fetch('/Account/SetSession', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: formData.toString()
+                    });
+
+                    // 4. Redirect to Admin Dashboard
+                    window.location.href = '@Url.Action("Dashboard", "Admin")';
+
+                } else {
+                    errorBox.textContent = data.message || 'Login failed.';
+                    errorBox.classList.add('visible');
+                }
+            } catch (error) {
+                console.error(error);
+                errorBox.textContent = 'Connection error. Ensure backend is running.';
+                errorBox.classList.add('visible');
+            }
+            return false;
+        }
+    </script>
+}

@@ -1,0 +1,352 @@
+﻿@{
+    ViewBag.Title = "Settings - GreenGo";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    body {
+        background: #f7f9fb;
+    }
+
+    .main-container {
+        display: flex;
+        max-width: 1400px;
+        margin: 40px auto;
+        gap: 30px;
+        padding: 0 0;
+    }
+
+    .main-content {
+        flex: 1;
+        background: #fff;
+        border-radius: 20px;
+        padding: 48px;
+        box-shadow: 0 2px 16px rgba(0,0,0,0.04);
+        min-height: 600px;
+    }
+
+    .content-header {
+        font-size: 20px;
+        font-weight: 700;
+        color: #222;
+        margin-bottom: 20px;
+    }
+
+    .settings-card {
+        border: 1px solid #eee;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 30px;
+    }
+
+    .settings-title {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #000;
+    }
+
+    .settings-desc {
+        font-size: 13px;
+        color: #666;
+        margin-bottom: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 16px;
+        position: relative;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 14px;
+        background: #f9f9f9;
+    }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #8fb91c;
+            background: #fff;
+        }
+
+    .toggle-password {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #aaa;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    .btn-save {
+        padding: 10px 30px;
+        background: white;
+        border: 1px solid #8fb91c;
+        color: #8fb91c;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: 0.2s;
+    }
+
+        .btn-save:hover {
+            background: #8fb91c;
+            color: white;
+        }
+
+    .btn-delete {
+        padding: 10px 30px;
+        background: white;
+        border: 1px solid #dc3545;
+        color: #dc3545;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: 0.2s;
+    }
+
+        .btn-delete:hover {
+            background: #dc3545;
+            color: white;
+        }
+
+    .status-msg {
+        padding: 10px;
+        border-radius: 6px;
+        margin-top: 10px;
+        font-size: 14px;
+        display: none;
+    }
+
+    .msg-success {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .msg-error {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    /* Tablet & Mobile */
+    @@media (max-width: 992px) {
+
+        /* 1. LAYOUT: Stack Sidebar on Top */
+        .main-container {
+            flex-direction: column;
+        }
+
+        /* Unstick Sidebar */
+        .sidebar-fixed {
+            position: relative;
+            width: 100%;
+            height: auto;
+            border-right: none;
+            border-bottom: 1px solid #eee;
+        }
+
+        /* 2. Main Content Adjustment */
+        .main-content {
+            padding: 30px 20px;
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: none;
+            border: 1px solid #eee;
+            min-height: auto;
+        }
+    }
+
+    /* Mobile Phones */
+    @@media (max-width: 768px) {
+
+        /* 3. Typography */
+        .content-header {
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .settings-card {
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .settings-title {
+            font-size: 18px;
+        }
+
+        /* 4. Form Inputs */
+        .form-control {
+            font-size: 16px; /* iOS Zoom Fix */
+            padding: 12px;
+        }
+
+        .toggle-password {
+            right: 12px;
+            padding: 10px; /* Increase hit area */
+        }
+
+        /* 5. Buttons */
+        .btn-save, .btn-delete {
+            width: 100%;
+            padding: 14px;
+            text-align: center;
+        }
+    }
+</style>
+
+<div class="main-container">
+    @Html.Partial("_UserProfileSidebar")
+
+    <main class="main-content">
+        <div class="content-header">Settings</div>
+
+        <div class="settings-card">
+            <div class="settings-title">Change Password</div>
+            <p class="settings-desc">Create a strong password to keep your account secured.</p>
+
+            <form id="passwordForm" onsubmit="return handleChangePassword(event)">
+                <div class="form-group">
+                    <input type="password" id="oldPassword" class="form-control" placeholder="Enter your current password" required>
+                    <span class="toggle-password" onclick="togglePassword('oldPassword', this)"><i class="fa fa-eye-slash"></i></span>
+                </div>
+                <div class="form-group">
+                    <input type="password" id="newPassword" class="form-control" placeholder="Enter new password" required>
+                    <span class="toggle-password" onclick="togglePassword('newPassword', this)"><i class="fa fa-eye-slash"></i></span>
+                </div>
+                <div class="form-group">
+                    <input type="password" id="confirmPassword" class="form-control" placeholder="Confirm new password" required>
+                    <span class="toggle-password" onclick="togglePassword('confirmPassword', this)"><i class="fa fa-eye-slash"></i></span>
+                </div>
+
+                <button type="submit" class="btn-save" id="btnSavePass">Save</button>
+                <div id="passMsg" class="status-msg"></div>
+            </form>
+        </div>
+
+        <div class="settings-card" style="border-color: #ffebee;">
+            <div class="settings-title" style="color: #dc3545;">Delete Account</div>
+            <p class="settings-desc">Permanently remove your account and all personal data from GreenGo.</p>
+            <button onclick="handleDeleteAccount()" class="btn-delete" id="btnDelete">Delete Account</button>
+        </div>
+    </main>
+</div>
+
+<script>
+    const API_URL = 'https://localhost:7053'; // ⚠️ Verify Port
+
+    function togglePassword(inputId, iconElem) {
+        var input = document.getElementById(inputId);
+        var icon = iconElem.querySelector('i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        }
+    }
+
+    async function handleChangePassword(event) {
+        event.preventDefault();
+
+        const oldPass = document.getElementById('oldPassword').value;
+        const newPass = document.getElementById('newPassword').value;
+        const confirmPass = document.getElementById('confirmPassword').value;
+        const msgDiv = document.getElementById('passMsg');
+        const token = sessionStorage.getItem('token');
+
+        // Validation
+        if (newPass !== confirmPass) {
+            showMessage(msgDiv, "New passwords do not match.", false);
+            return false;
+        }
+        if (!token) {
+            window.location.href = '/Account/Login';
+            return false;
+        }
+
+        try {
+            const btn = document.getElementById('btnSavePass');
+            btn.disabled = true;
+            btn.textContent = "Saving...";
+
+            const response = await fetch(`${API_URL}/api/auth/change-password`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ oldPassword: oldPass, newPassword: newPass })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                showMessage(msgDiv, "Password updated successfully!", true);
+                document.getElementById('passwordForm').reset();
+            } else {
+                showMessage(msgDiv, data.message || "Failed to change password.", false);
+            }
+        } catch (error) {
+            console.error(error);
+            showMessage(msgDiv, "Connection error. Is backend running?", false);
+        } finally {
+            const btn = document.getElementById('btnSavePass');
+            btn.disabled = false;
+            btn.textContent = "Save";
+        }
+        return false;
+    }
+
+    async function handleDeleteAccount() {
+        if (!confirm("Are you SURE you want to delete your account? This cannot be undone.")) return;
+
+        const token = sessionStorage.getItem('token');
+        if (!token) return;
+
+        try {
+            const btn = document.getElementById('btnDelete');
+            btn.textContent = "Deleting...";
+            btn.disabled = true;
+
+            const response = await fetch(`${API_URL}/api/auth/delete-account`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (response.ok) {
+                alert("Account deleted successfully.");
+
+                // Clear EVERYTHING
+                sessionStorage.clear();
+                localStorage.clear();
+
+                // Send user to Login
+                window.location.href = '/Account/Login';
+            } else {
+                alert("Failed to delete account.");
+                btn.textContent = "Delete Account";
+                btn.disabled = false;
+            }
+        } catch (error) {
+            console.error(error);
+            alert("Connection error.");
+        }
+    }
+
+    function showMessage(element, msg, isSuccess) {
+        element.textContent = msg;
+        element.style.display = 'block';
+        element.className = isSuccess ? 'status-msg msg-success' : 'status-msg msg-error';
+
+        if (isSuccess) {
+            setTimeout(() => { element.style.display = 'none'; }, 3000);
+        }
+    }
+</script>

@@ -1,0 +1,375 @@
+﻿@{
+    ViewBag.Title = "Profile - GreenGo";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    body {
+        background: #f7f9fb;
+    }
+
+    .main-container {
+        display: flex;
+        max-width: 1400px;
+        margin: 40px auto;
+        gap: 30px;
+        padding: 0 0;
+    }
+
+    .main-content {
+        flex: 1;
+        background: #fff;
+        border-radius: 20px;
+        padding: 48px;
+        box-shadow: 0 2px 16px rgba(0,0,0,0.04);
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        min-height: 600px;
+    }
+
+    .content-header {
+        font-size: 20px;
+        font-weight: 700;
+        color: #222;
+        margin-bottom: 36px;
+    }
+
+    .form-group {
+        margin-bottom: 36px;
+    }
+
+    .form-label {
+        display: block;
+        font-size: 15px;
+        font-weight: 500;
+        color: #222;
+        margin-bottom: 8px;
+    }
+
+    .form-input-container {
+        position: relative;
+        border-bottom: 1.5px solid #222;
+        padding-bottom: 8px;
+        display: flex;
+        align-items: center;
+        transition: border-color 0.3s;
+    }
+
+        .form-input-container.editing {
+            border-bottom: 2px solid #7cb342;
+        }
+
+    .form-input {
+        width: 100%;
+        border: none;
+        outline: none;
+        font-size: 15px;
+        color: #222;
+        background: transparent;
+        padding: 0;
+    }
+
+    .edit-link {
+        position: static;
+        margin-left: auto;
+        color: #7cb342;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+    }
+
+        .edit-link:hover {
+            text-decoration: underline;
+            color: #5a8c1b;
+        }
+
+    .save-button-container {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 48px;
+    }
+
+    .save-button {
+        padding: 14px 60px;
+        background-color: #fff;
+        color: #7cb342;
+        border: 1.5px solid #b7d88a;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+        .save-button:hover {
+            background-color: #f7f9fb;
+            color: #5a8c1b;
+        }
+
+        .save-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+    /* Status Messages */
+    .status-box {
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        display: none;
+        font-weight: 500;
+    }
+
+    .status-success {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+
+    .status-error {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+
+    /* Tablet & Mobile */
+    @@media (max-width: 992px) {
+
+        /* 1. LAYOUT: Stack Sidebar on Top */
+        .main-container {
+            flex-direction: column;
+            margin: 20px auto;
+            gap: 20px;
+        }
+
+        /* Reset Sidebar */
+        .sidebar-fixed {
+            position: relative;
+            width: 100%;
+            height: auto;
+            border-right: none;
+            border-bottom: 1px solid #eee;
+        }
+
+        /* 2. Content Box */
+        .main-content {
+            padding: 30px 20px; /* Reduce massive padding */
+            border-radius: 12px; /* Smaller radius */
+            min-height: auto; /* Allow content to dictate height */
+            box-shadow: none; /* Flatter look */
+            border: 1px solid #eee;
+        }
+    }
+
+    /* Mobile Phones */
+    @@media (max-width: 768px) {
+
+        /* 3. Typography */
+        .content-header {
+            font-size: 24px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        /* 4. Form Inputs */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-input {
+            font-size: 16px; /* iOS Zoom Fix */
+        }
+
+        /* Make Edit links bigger targets */
+        .edit-link {
+            padding: 5px 10px;
+        }
+
+        /* 5. Save Button */
+        .save-button-container {
+            justify-content: center; /* Center the button */
+            margin-top: 30px;
+        }
+
+        .save-button {
+            width: 100%; /* Full width button */
+            padding: 14px;
+        }
+    }
+</style>
+
+<div class="main-container">
+    @Html.Partial("_UserProfileSidebar")
+
+    <main class="main-content">
+        <div class="content-header">Personal Information</div>
+
+        <div id="statusMessage" class="status-box"></div>
+
+        <form id="profileForm" onsubmit="return handleSave(event)">
+
+            <div class="form-group">
+                <label class="form-label">Your name</label>
+                <div class="form-input-container" id="container-fullName">
+                    <input type="text" class="form-input" id="fullName" readonly>
+                    <a href="#" class="edit-link" onclick="enableEdit('fullName'); return false;">Edit</a>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Phone Number</label>
+                <div class="form-input-container" id="container-phoneNumber">
+                    <input type="text" class="form-input" id="phoneNumber" placeholder="Enter your mobile number" readonly>
+                    <a href="#" class="edit-link" onclick="enableEdit('phoneNumber'); return false;">Edit</a>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Date of Birth</label>
+                <div class="form-input-container" id="container-dateOfBirth">
+                    <input type="date" class="form-input" id="dateOfBirth" readonly>
+                    <a href="#" class="edit-link" onclick="enableEdit('dateOfBirth'); return false;">Edit</a>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Country/region of residence</label>
+                <div class="form-input-container" id="container-country">
+                    <input type="text" class="form-input" id="country" readonly>
+                    <a href="#" class="edit-link" onclick="enableEdit('country'); return false;">Edit</a>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <div class="form-input-container" id="container-email">
+                    <input type="text" class="form-input" id="email" readonly style="color: #666;">
+                </div>
+            </div>
+
+            <div class="save-button-container">
+                <button type="submit" class="save-button" id="btnSave">Save</button>
+            </div>
+        </form>
+    </main>
+</div>
+
+<script>
+    const API_URL = 'https://localhost:7053'; // ⚠️ MATCH YOUR BACKEND PORT
+
+    // 1. LOAD DATA
+    document.addEventListener('DOMContentLoaded', async function () {
+        const token = sessionStorage.getItem('token');
+
+        if (!token) {
+            showStatus("You are not logged in. <a href='/Account/Login'>Click here to Log In</a>", false);
+            document.getElementById('btnSave').disabled = true;
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_URL}/api/profile`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+
+                // Populate inputs
+                document.getElementById('fullName').value = data.fullName || '';
+                document.getElementById('phoneNumber').value = data.phoneNumber || ''; // Swapped Title for PhoneNumber
+                document.getElementById('country').value = data.country || '';
+                document.getElementById('email').value = data.email || '';
+
+                if (data.dateOfBirth) {
+                    document.getElementById('dateOfBirth').value = data.dateOfBirth.split('T')[0];
+                }
+            } else if (response.status === 401) {
+                showStatus("Session expired. Please <a href='/Account/Login'>Log In</a> again.", false);
+                document.getElementById('btnSave').disabled = true;
+            } else {
+                showStatus('Error loading profile data.', false);
+            }
+        } catch (err) {
+            console.error(err);
+            showStatus('Connection error. Ensure Backend is running.', false);
+        }
+    });
+
+    // 2. ENABLE EDITING
+    function enableEdit(fieldId) {
+        const input = document.getElementById(fieldId);
+        const container = document.getElementById('container-' + fieldId);
+
+        input.removeAttribute('readonly');
+        input.focus();
+        if (container) container.classList.add('editing');
+    }
+
+    // 3. SAVE DATA
+    async function handleSave(event) {
+        event.preventDefault();
+
+        const token = sessionStorage.getItem('token');
+        if (!token) return;
+
+        const btn = document.getElementById('btnSave');
+        btn.textContent = "Saving...";
+        btn.disabled = true;
+
+        // Gather data
+        const payload = {
+            fullName: document.getElementById('fullName').value,
+            phoneNumber: document.getElementById('phoneNumber').value, // Swapped Title for PhoneNumber
+            country: document.getElementById('country').value,
+            email: document.getElementById('email').value,
+            dateOfBirth: document.getElementById('dateOfBirth').value || null
+        };
+
+        try {
+            const response = await fetch(`${API_URL}/api/profile`, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (response.ok) {
+                showStatus('Profile updated successfully!', true);
+
+                // Re-lock all fields
+                document.querySelectorAll('.form-input').forEach(el => el.setAttribute('readonly', true));
+                document.querySelectorAll('.form-input-container').forEach(el => el.classList.remove('editing'));
+            } else {
+                showStatus('Failed to save changes.', false);
+            }
+        } catch (err) {
+            console.error(err);
+            showStatus('Connection error during save.', false);
+        } finally {
+            btn.textContent = "Save";
+            btn.disabled = false;
+        }
+
+        return false;
+    }
+
+    function showStatus(msg, isSuccess) {
+        const el = document.getElementById('statusMessage');
+        el.innerHTML = msg;
+        el.style.display = 'block';
+        el.className = isSuccess ? 'status-box status-success' : 'status-box status-error';
+
+        if (isSuccess) {
+            setTimeout(() => { el.style.display = 'none'; }, 3000);
+        }
+    }
+</script>

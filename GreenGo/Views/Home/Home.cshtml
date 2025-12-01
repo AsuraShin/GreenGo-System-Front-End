@@ -1,0 +1,999 @@
+﻿@model GreenGo.Models.HomeViewModel
+@using GreenGo.Models
+@using System.Linq
+
+@{
+    ViewBag.Title = "Home - GreenGo";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // TOP ATTRACTIONS LOGIC 
+    var topAttractions = Model.TopAttractions;
+    var destinationCities = Model.AllPlaces
+                                .GroupBy(p => p.City)
+                                .Select(g => g.First())
+                                .ToList();
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenGo - Discover NCR</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f9f9f9; color: #333; line-height: 1.6; }
+
+        .header { position: sticky; top: 0; z-index: 100; }
+
+
+        .hero-section { padding: 80px 60px; background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('@Url.Content("~/Content/Images/ncr-hero.jpg")') center/cover no-repeat; }
+        .hero-content { text-align: left; color: white; max-width: 720px; margin: 0; margin-left: 100px; }
+        .hero-content h1 { font-size: 40px; font-weight: 700; margin-bottom: 14px; line-height: 1.2; }
+        .hero-content p { font-size: 16px; margin-bottom: 28px; opacity: 0.95; }
+
+        .hero-search-box { display: flex; max-width: 520px; background: white; border-radius: 6px; overflow: hidden; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); }
+        .hero-search-box input { flex: 1; padding: 13px 18px; border: none; outline: none; font-size: 14px; }
+        .hero-search-box button { padding: 13px 32px; background: #576b24; color: white; border: none; font-weight: 600; font-size: 15px; cursor: pointer; transition: 0.3s; }
+        .hero-search-box button:hover { background: #465720; }
+
+
+        .main-content { max-width: 1280px; margin: 0 auto; padding: 50px 60px; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+        .section-title { font-size: 26px; font-weight: 700; color: #0a2447; }
+        .see-all { color: #8fb91c; text-decoration: none; font-size: 15px; font-weight: 600; transition: 0.3s; }
+        .see-all:hover { color: #7da619; text-decoration: underline; }
+
+
+        .attractions-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 50px; }
+        .attraction-card { display: flex; align-items: center; gap: 16px; padding: 12px; border-radius: 10px; cursor: pointer; transition: all 0.3s; text-decoration: none; color: inherit; background: white; border: 1px solid #f0f0f0; }
+        .attraction-card:hover { background: #f8f8f8; transform: translateX(5px); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .attraction-image { width: 70px; height: 70px; border-radius: 10px; object-fit: cover; }
+        .attraction-info h3 { font-size: 16px; font-weight: 600; color: #0a2447; margin-bottom: 4px; }
+        .attraction-info p { font-size: 13px; color: #999; margin: 0; }
+
+
+        .attraction-rating { display: flex; align-items: center; gap: 4px; font-size: 12px; margin-top: 4px; color: #666; }
+        .star-icon { color: #FFC107; font-size: 13px; }
+
+
+        .destinations-wrapper { position: relative; margin-bottom: 20px; }
+        .destinations-container { overflow-x: scroll; scroll-behavior: smooth; scrollbar-width: none; -ms-overflow-style: none; }
+        .destinations-container::-webkit-scrollbar { display: none; }
+        .destinations-grid { display: flex; flex-wrap: nowrap; gap: 20px; padding-bottom: 10px; }
+
+        .destination-card { flex: 0 0 280px; border-radius: 12px; overflow: hidden; cursor: pointer; transition: all 0.3s; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08); text-decoration: none; color: inherit; }
+        .destination-card:hover { transform: translateY(-8px); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15); }
+        .destination-image { width: 100%; height: 280px; object-fit: cover; }
+        .destination-info { padding: 18px 20px; background: white; }
+        .destination-info h3 { font-size: 17px; font-weight: 600; color: #0a2447; margin-bottom: 4px; }
+        .destination-info p { font-size: 13px; color: #999; }
+
+        .scroll-arrow-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; background: white; border-radius: 50%; border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.12); transition: 0.3s; z-index: 10; display: flex; align-items: center; justify-content: center; }
+        .scroll-arrow-btn:hover { background: #f5f5f5; transform: scale(1.1) translateY(-45%); }
+        .scroll-arrow-btn.right { right: -18px; }
+        .scroll-arrow-btn.left { left: -18px; display: none; }
+
+        .see-all-button-wrapper { display: flex; justify-content: center; margin-top: 30px; margin-bottom: 55px; }
+        .see-all-button { padding: 10px 40px; border: 1px solid #ccc; border-radius: 6px; background-color: white; color: #0a2447; font-weight: 600; font-size: 15px; cursor: pointer; text-decoration: none; transition: background-color 0.3s, border-color 0.3s; display: inline-block; }
+        .see-all-button:hover { background-color: #f5f5f5; border-color: #aaa; }
+
+
+        .why-choose { padding: 50px 0; background: #fafafa; }
+        .why-choose-content { max-width: 1280px; margin: 0 auto; padding: 0 60px; }
+        .why-title { font-size: 26px; font-weight: 700; margin-bottom: 35px; text-align: center; color: #0a2447; }
+        .features-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+        .feature-item { text-align: center; padding: 20px; transition: 0.3s; }
+        .feature-item:hover { transform: translateY(-5px); }
+        .feature-item h3 { font-size: 17px; font-weight: 600; margin-bottom: 12px; color: #0a2447; }
+        .feature-item p { font-size: 14px; color: #666; line-height: 1.6; }
+        .feature-icon { width: 100px; height: 100px; object-fit: contain; margin-bottom: 20px; }
+
+
+        .reviews-section { background: #f8f8f8; border-radius: 12px; padding: 55px 60px; margin: 55px auto; max-width: 1280px; position: relative; }
+        .reviews-title { font-size: 26px; font-weight: 700; margin-bottom: 32px; text-align: center; color: #0a2447; }
+        .reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+
+        .review-card { background: #b8c978; border-radius: 12px; padding: 35px; color: white; transition: 0.3s; }
+        .review-card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15); }
+
+        .quote-icon { font-size: 48px; margin-bottom: 20px; font-family: Georgia, serif; opacity: 0.9; }
+        .review-text { font-size: 14px; line-height: 1.7; margin-bottom: 25px; }
+
+        .reviewer { display: flex; align-items: center; gap: 14px; padding-top: 25px; border-top: 1px solid rgba(255, 255, 255, 0.3); }
+        .reviewer-avatar { width: 48px; height: 48px; border-radius: 50%; background: #ddd; }
+        .reviewer-info { background: #5a7a2a; padding: 10px 18px; border-radius: 6px; flex: 1; text-align: center; }
+        .reviewer-name { font-size: 14px; font-weight: 600; }
+
+
+        .feedback-button { position: absolute; top: 55px; right: 60px; background: #8fb91c; color: white; border: none; padding: 12px 24px; border-radius: 6px; font-weight: 600; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); }
+        .feedback-button:hover { background: #7da619; transform: translateY(-2px); }
+
+
+        .footer { background: #5a7a2a; color: white; padding: 50px 60px 25px; margin-top: 55px; }
+        .footer-content { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1.3fr 2fr; gap: 50px; padding-bottom: 30px; border-bottom: 1px solid rgba(255, 255, 255, 0.2); }
+        .footer-section h3 { font-size: 18px; margin-bottom: 20px; font-weight: 600; }
+        .footer-section p { font-size: 14px; color: rgba(255, 255, 255, 0.85); line-height: 1.6; }
+
+        .footer-links { list-style: none; }
+        .footer-links li { margin-bottom: 12px; }
+        .footer-links a { color: rgba(255, 255, 255, 0.85); text-decoration: none; font-size: 14px; transition: 0.3s; }
+        .footer-links a:hover { color: #fff; padding-left: 5px; }
+
+        .newsletter-input { display: flex; margin-top: 16px; }
+        .newsletter-input input { flex: 1; padding: 12px 18px; border: none; border-radius: 6px 0 0 6px; outline: none; font-size: 14px; }
+        .newsletter-input button { padding: 12px 28px; background: #8fb91c; color: white; border: none; border-radius: 0 6px 6px 0; cursor: pointer; font-weight: 600; font-size: 14px; transition: 0.3s; }
+        .newsletter-input button:hover { background: #7da619; }
+
+        .social-icons { display: flex; gap: 12px; margin-top: 20px; }
+        .social-icon { width: 36px; height: 36px; background: rgba(255, 255, 255, 0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.3s; }
+        .social-icon:hover { background: rgba(255, 255, 255, 0.25); transform: translateY(-2px); }
+
+
+        .search-container { position: relative; max-width: 520px; width: 100%; }
+        .suggestions-box { position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1px solid #ddd; border-top: none; border-radius: 0 0 8px 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 1000; display: none; max-height: 300px; overflow-y: auto; }
+        .suggestion-item { padding: 10px 15px; cursor: pointer; border-bottom: 1px solid #f5f5f5; display: flex; align-items: center; gap: 12px; transition: background 0.2s; }
+        .suggestion-item:hover { background-color: #f8f9fa; }
+        .suggestion-img { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; background-color: #eee; flex-shrink: 0; }
+        .suggestion-info { display: flex; flex-direction: column; flex: 1; }
+        .suggestion-name { font-size: 14px; font-weight: 600; color: #333; line-height: 1.2; }
+        .suggestion-loc { font-size: 12px; color: #888; margin-top: 2px; }
+
+
+
+    @@media (max-width: 992px) {
+        .hero-section, .main-content, .why-choose-content, .footer {
+            padding-left: 30px;
+            padding-right: 30px;
+        }
+
+        .hero-content {
+            margin-left: 0;
+            max-width: 100%;
+            text-align: center;
+        }
+
+        .hero-search-box, .search-container {
+            margin: 0 auto;
+        }
+
+        .attractions-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .features-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .footer-content {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @@media (max-width: 768px) {
+
+        .hero-section {
+            padding: 60px 20px;
+            background-position: center;
+        }
+
+        .hero-content h1 {
+            font-size: 28px;
+        }
+
+
+        .hero-search-box {
+            flex-direction: column;
+        }
+
+        .hero-search-box input {
+            border-bottom: 1px solid #eee;
+            text-align: center;
+        }
+
+        .hero-search-box button {
+            width: 100%;
+            border-radius: 0;
+        }
+
+        .main-content, .why-choose-content, .reviews-section {
+            padding: 40px 20px;
+        }
+
+        .attractions-grid,
+        .features-grid,
+        .reviews-grid {
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+
+        .reviews-section {
+            margin: 30px 15px;
+        }
+
+        .feedback-button {
+            position: static;
+            display: block;
+            width: 100%;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .reviews-title {
+            margin-top: 10px;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            text-align: center;
+        }
+
+        .newsletter-input {
+            flex-direction: column;
+        }
+
+        .newsletter-input input {
+            border-radius: 6px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .newsletter-input button {
+            border-radius: 6px;
+            width: 100%;
+        }
+
+        .social-icons {
+            justify-content: center;
+        }
+
+        .scroll-arrow-btn {
+            display: none !important;
+        }
+    }
+
+#feedback-form-container {
+    display: none;
+    margin-bottom: 30px;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* Reviews Carousel */
+.reviews-carousel-wrapper {
+    position: relative;
+    width: 100%;
+    padding: 0 60px;
+    box-sizing: border-box;
+}
+
+.reviews-carousel-container {
+    overflow: hidden;
+    width: 100%;
+}
+
+.reviews-carousel {
+    display: flex;
+    transition: transform 0.4s ease;
+    gap: 18px;
+    width: 100%;
+}
+
+.reviews-carousel .review-card {
+    min-width: calc(33.333% - 12px);
+    flex-shrink: 0;
+    box-sizing: border-box;
+}
+
+.carousel-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    background: white;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    transition: all 0.3s;
+    color: #0a2447;
+    font-size: 18px;
+}
+
+.carousel-arrow:hover {
+    background: #f5f5f5;
+    transform: translateY(-50%) scale(1.1);
+}
+
+.carousel-arrow.left {
+    left: 10px;
+}
+
+.carousel-arrow.right {
+    right: 10px;
+}
+
+.carousel-arrow:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* Make sure carousel container doesn't block arrows */
+.reviews-carousel-container {
+    overflow: hidden;
+    width: 100%;
+    position: relative;
+    z-index: 1;
+}
+
+.reviews-carousel {
+    display: flex;
+    transition: transform 0.4s ease;
+    gap: 18px;
+    width: 100%;
+    position: relative;
+    z-index: 1;
+}
+
+/* Mobile Responsiveness */
+@@media (max-width: 992px) {
+    .reviews-carousel .review-card {
+        min-width: calc(50% - 9px);
+    }
+
+    #feedback-form-container {
+        max-width: 90%;
+        padding: 20px;
+    }
+
+    .reviews-carousel-wrapper {
+        padding: 0 50px;
+    }
+}
+
+@@media (max-width: 768px) {
+    .reviews-carousel .review-card {
+        min-width: 100%;
+    }
+
+    .carousel-arrow {
+        width: 36px;
+        height: 36px;
+        font-size: 16px;
+    }
+
+    .carousel-arrow.left {
+        left: 5px;
+    }
+
+    .carousel-arrow.right {
+        right: 5px;
+    }
+
+    #feedback-form-container {
+        max-width: 95%;
+        padding: 20px 15px;
+    }
+
+    .reviews-section {
+        padding: 40px 20px !important;
+    }
+
+    .reviews-carousel-wrapper {
+        padding: 0 50px;
+    }
+
+    #feedback-form-container h3 {
+        font-size: 18px;
+    }
+
+    #feedback-form-container input,
+    #feedback-form-container textarea {
+        font-size: 13px !important;
+        padding: 10px !important;
+    }
+
+    #star-rating {
+        font-size: 28px !important;
+        justify-content: center;
+    }
+}
+
+@@media (max-width: 480px) {
+    #feedback-form-container {
+        padding: 15px;
+    }
+
+    #star-rating {
+        font-size: 24px !important;
+    }
+
+    .reviews-carousel-wrapper {
+        padding: 0 45px;
+    }
+}
+
+    </style>
+</head>
+<body>
+
+    <div class="hero-section">
+        <div class="hero-content">
+            <h1>Discover NCR's Parks, Museums, And Hidden Treasures—All In One Place.</h1>
+            <p>Find your next destination in every corner of NCR.</p>
+
+            <div class="search-container">
+                <form action="@Url.Action("Index", "Home")" method="get" class="hero-search-box" autocomplete="off">
+                    <input type="text" id="mainSearch" name="query" value="@ViewBag.CurrentFilter" placeholder="Explore Quezon City..." />
+                    <button type="submit">Search</button>
+                </form>
+                <div id="suggestions" class="suggestions-box"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+
+        <div class="section-header">
+            <h2 class="section-title">Top Attractions</h2>
+            <a href="@Url.Action("MuseumTopAttractions", "Home")" class="see-all">See all</a>
+        </div>
+
+        <div class="attractions-grid">
+            @foreach (var place in topAttractions)
+            {
+                var rawImg = !string.IsNullOrEmpty(place.ImageUrl) ? place.ImageUrl.Split('|')[0] : "";
+                var displayImg = string.IsNullOrEmpty(rawImg) ? Url.Content("~/Content/Images/default-placeholder.jpg") : rawImg;
+
+                var rating = place.Rating > 0 ? place.Rating.ToString("0.0") : "New";
+                var reviews = place.TotalReviews > 0 ? $"({place.TotalReviews} reviews)" : "";
+
+                <a href="@Url.Action("Details", "Places", new { id = place.Id })" class="attraction-card">
+                    <img src="@displayImg" alt="@place.Name" class="attraction-image" onerror="this.src='@Url.Content("~/Content/Images/default-placeholder.jpg")'" />
+                    <div class="attraction-info">
+                        <h3>@place.Name</h3>
+                        <p>@place.City</p>
+                        <div class="attraction-rating">
+                            <span class="star-icon">★</span>
+                            <span style="font-weight:700; color:#333;">@rating</span>
+                            <span>@reviews</span>
+                        </div>
+                    </div>
+                </a>
+            }
+        </div>
+
+        <div class="section-header">
+            <h2 class="section-title">Where to next?</h2>
+        </div>
+
+        <div class="destinations-wrapper">
+            <button class="scroll-arrow-btn left" id="scroll-left">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+
+            <div class="destinations-container" id="destinations-container">
+                <div class="destinations-grid">
+                    @foreach (var place in destinationCities)
+                    {
+                        string filename = "ncr-hero.jpg";
+                        switch (place.City)
+                        {
+                            case "Manila": filename = "manila-city.jpg"; break;
+                            case "Quezon City": filename = "quezon-city.jpg"; break;
+                            case "Taguig": filename = "taguig-city.jpg"; break;
+                            case "Pasay": filename = "pasay-city.jpg"; break;
+                            case "Caloocan": filename = "caloocan-placeholder.jpg"; break;
+                            case "Makati": filename = "makati-city-building.jpg"; break;
+                            case "Pasig": filename = "pasig-city-placeholder.jpg"; break;
+                            case "Mandaluyong": filename = "mandaluyong-city-placeholder.jpg"; break;
+                            case "Las Piñas": filename = "laspinas-placeholder.jpg"; break;
+                            case "Muntinlupa": filename = "muntinlupa-placeholder.jpg"; break;
+                            case "Malabon": filename = "malabon-placeholder.jpg"; break;
+                            case "Marikina": filename = "marikina-placeholder.jpg"; break;
+                            case "Navotas": filename = "navotas.jpg"; break;
+                            case "Parañaque": filename = "paranaque-city-placeholder.jpg"; break;
+                            case "San Juan": filename = "sanjuan.jpg"; break;
+                            case "Valenzuela": filename = "valenzuela.jpg"; break;
+                        }
+                        string imageUrl = $"~/Content/Images/{filename}";
+
+                        <a href="@Url.Action("CitySummary", "Places", new { city = place.City })" class="destination-card">
+                            <img src="@Url.Content(imageUrl)" alt="@place.City" class="destination-image" onerror="this.src='@Url.Content("~/Content/Images/ncr-hero.jpg")'" />
+                            <div class="destination-info">
+                                <h3>@place.City</h3>
+                                <p>Explore @place.City</p>
+                            </div>
+                        </a>
+                    }
+                </div>
+            </div>
+
+            <button class="scroll-arrow-btn right" id="scroll-right">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
+
+        <div class="see-all-button-wrapper">
+            <a href="@Url.Action("Cities", "Home")" class="see-all-button">See All Cities</a>
+        </div>
+    </div>
+
+    <div class="why-choose">
+        <div class="why-choose-content">
+            <h2 class="why-title">Why choose GreenGo</h2>
+            <div class="features-grid">
+                <div class="feature-item">
+                    <img src="~/Content/Images/whyus1.png" alt="Discover" class="feature-icon" onerror="this.style.display='none'" />
+                    <h3>Discover more places</h3>
+                    <p>From parks to museums, explore a wide range of destinations within the NCR</p>
+                </div>
+                <div class="feature-item">
+                    <img src="~/Content/Images/whyus2.png" alt="Experiences" class="feature-icon" onerror="this.style.display='none'" />
+                    <h3>Memorable experiences</h3>
+                    <p>Browse and book tours and activities so incredible, you'll want to tell your friends</p>
+                </div>
+                <div class="feature-item">
+                    <img src="~/Content/Images/whyus3.png" alt="Quality" class="feature-icon" onerror="this.style.display='none'" />
+                    <h3>Quality at our core</h3>
+                    <p>High-quality standards</p>
+                </div>
+                <div class="feature-item">
+                    <img src="~/Content/Images/whyus4.png" alt="Pay" class="feature-icon" onerror="this.style.display='none'" />
+                    <h3>Pay with convenience</h3>
+                    <p>Securely purchase tickets, rentals, or passes directly on the platform.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="reviews-section">
+        <h2 class="reviews-title">Reviews from our customers</h2>
+        <button class="feedback-button" id="feedback-button" onclick="toggleFeedbackForm()">Leave Feedback</button>
+
+        <!-- Feedback Form (Smaller & More Responsive) -->
+        <div id="feedback-form-container">
+            <h3 style="color: #0a2447; margin-bottom: 18px; text-align: center;">Share Your Experience</h3>
+            <form id="feedback-form" onsubmit="submitFeedback(event)">
+                <div style="margin-bottom: 12px;">
+                    <label style="display: block; margin-bottom: 6px; color: #333; font-weight: 600; font-size: 14px;">Your Name</label>
+                    <input type="text" id="feedback-name" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px;" placeholder="Enter your name">
+                </div>
+
+                <div style="margin-bottom: 12px;">
+                    <label style="display: block; margin-bottom: 6px; color: #333; font-weight: 600; font-size: 14px;">Rating</label>
+                    <div id="star-rating" style="display: flex; gap: 8px; font-size: 32px; cursor: pointer; justify-content: center;">
+                        <span class="star" data-rating="1" onclick="setRating(1)" onmouseover="previewRating(1)">☆</span>
+                        <span class="star" data-rating="2" onclick="setRating(2)" onmouseover="previewRating(2)">☆</span>
+                        <span class="star" data-rating="3" onclick="setRating(3)" onmouseover="previewRating(3)">☆</span>
+                        <span class="star" data-rating="4" onclick="setRating(4)" onmouseover="previewRating(4)">☆</span>
+                        <span class="star" data-rating="5" onclick="setRating(5)" onmouseover="previewRating(5)">★</span>
+                    </div>
+                    <input type="hidden" id="feedback-rating" value="5" required>
+                </div>
+
+                <div style="margin-bottom: 18px;">
+                    <label style="display: block; margin-bottom: 6px; color: #333; font-weight: 600; font-size: 14px;">Your Review</label>
+                    <textarea id="feedback-text" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; min-height: 100px; resize: vertical;" placeholder="Tell us about your experience..."></textarea>
+                </div>
+
+                <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                    <button type="submit" style="padding: 10px 28px; background: #8fb91c; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px;">Submit</button>
+                    <button type="button" onclick="closeFeedbackForm()" style="padding: 10px 28px; background: #999; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px;">Cancel</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Reviews Carousel -->
+        <div class="reviews-carousel-wrapper">
+            <button class="carousel-arrow left" id="carousel-prev" onclick="moveCarousel(-1)">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+
+            <div class="reviews-carousel-container">
+                <div class="reviews-carousel" id="reviewsCarousel">
+                    <!-- Reviews will be loaded here -->
+                </div>
+            </div>
+
+            <button class="carousel-arrow right" id="carousel-next" onclick="moveCarousel(1)">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
+
+        <!-- Fallback container for loading state -->
+        <div id="homeReviewsContainer" style="display: none;">
+            <p style="text-align:center; width:100%; color:#666;">Loading customer feedback...</p>
+        </div>
+    </div>
+
+
+    <div class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Company</h3>
+                <p>Travel help companies manage payments easily</p>
+                <div class="social-icons">
+                    <div class="social-icon">in</div>
+                    <div class="social-icon">IG</div>
+                    <div class="social-icon">tw</div>
+                    <div class="social-icon">yt</div>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h3>Company</h3>
+                <ul class="footer-links">
+                    <li><a href="@Url.Action("About", "Home")">About Us</a></li>
+                    <li><a href="#">Careers</a></li>
+                    <li><a href="#">Sustainability</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Destinations</h3>
+                <ul class="footer-links">
+                    <li><a href="">Manila</a></li>
+                    <li><a href="#">Pasay City</a></li>
+                    <li><a href="#">Quezon City</a></li>
+                    <li><a href="#">Taguig</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Terms of Use</h3>
+                <ul class="footer-links">
+                    <li><a href="@Url.Action("GeneralTerms", "Home")">General Terms of Use</a></li>
+                    <li><a href="@Url.Action("PrivacyPolicy", "Home")">Privacy Policy</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Join Our Newsletter</h3>
+                <div class="newsletter-input">
+                    <input type="email" placeholder="Your email address" />
+                    <button>Subscribe</button>
+                </div>
+                <p style="margin-top: 12px; font-size: 12px;">* We'll send you weekly updates for your better tour packages.</p>
+            </div>
+        </div>
+    </div>
+
+    @section scripts {
+        <script>
+            {
+                const HOME_API_URL = 'https://localhost:7053';
+                const searchInput = document.getElementById('mainSearch');
+                let suggestionsBox = document.getElementById('suggestions');
+
+                if (!suggestionsBox) {
+                    suggestionsBox = document.createElement('div');
+                    suggestionsBox.id = 'suggestions';
+                    suggestionsBox.className = 'suggestions-box';
+                    if (searchInput && searchInput.parentNode) {
+                        searchInput.parentNode.appendChild(suggestionsBox);
+                        searchInput.parentNode.style.position = 'relative';
+                    }
+                }
+
+                if (searchInput) {
+                    searchInput.addEventListener('input', async function () {
+                        const text = this.value.trim();
+                        if (text.length < 2) {
+                            if (suggestionsBox) suggestionsBox.style.display = 'none';
+                            return;
+                        }
+                        try {
+                            const response = await fetch(`${HOME_API_URL}/api/Places?search=${encodeURIComponent(text)}`);
+                            if (response.ok) {
+                                const places = await response.json();
+                                if (places.length > 0) renderHomeSuggestions(places);
+                                else if (suggestionsBox) suggestionsBox.style.display = 'none';
+                            }
+                        } catch (err) { console.error("Home Search error:", err); }
+                    });
+                }
+
+                function renderHomeSuggestions(places) {
+                    const topResults = places.slice(0, 5);
+                    if (!suggestionsBox) return;
+
+                    suggestionsBox.innerHTML = topResults.map(place => {
+                        let rawPath = place.image || "";
+                        let img = '/Content/Images/ncr-hero.jpg';
+                        if (rawPath) {
+                            if (rawPath.startsWith('http')) img = rawPath;
+                            else img = `${HOME_API_URL}/${rawPath.replace(/^\//, '')}`;
+                        }
+                        const priceVal = place.priceAdult || 0;
+                        const priceText = priceVal > 0 ? '₱' + priceVal.toLocaleString() : 'Free';
+
+                        return `
+                                        <div class="suggestion-item" onclick="selectHomePlace('${place.name.replace(/'/g, "\\'")}', ${place.id})">
+                                            <img src="${img}" class="suggestion-img" onerror="this.src='/Content/Images/ncr-hero.jpg'">
+                                            <div class="suggestion-info">
+                                                <span class="suggestion-name">${place.name}</span>
+                                                <span class="suggestion-loc">${place.city}</span>
+                                                <span class="suggestion-loc" style="color:#7cb342; font-size:11px; font-weight:bold;">${priceText}</span>
+                                            </div>
+                                        </div>
+                                    `;
+                    }).join('');
+                    suggestionsBox.style.display = 'block';
+                }
+
+                window.selectHomePlace = function (name, id) {
+                    if (searchInput) {
+                        searchInput.value = name;
+                        if (suggestionsBox) suggestionsBox.style.display = 'none';
+                        window.location.href = `/Places/Details/${id}`; // Direct link
+                    }
+                };
+
+                document.addEventListener('click', function (e) {
+                    if (searchInput && suggestionsBox && !searchInput.contains(e.target) && !suggestionsBox.contains(e.target)) {
+                        suggestionsBox.style.display = 'none';
+                    }
+                });
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                const container = document.getElementById('destinations-container');
+                const btnLeft = document.getElementById('scroll-left');
+                const btnRight = document.getElementById('scroll-right');
+
+                if (container && btnLeft && btnRight) {
+                    btnRight.addEventListener('click', () => container.scrollBy({ left: 320, behavior: 'smooth' }));
+                    btnLeft.addEventListener('click', () => container.scrollBy({ left: -320, behavior: 'smooth' }));
+
+                    btnLeft.style.display = 'none';
+                    btnLeft.style.opacity = '0';
+                    btnLeft.style.transition = 'opacity 0.3s';
+
+                    container.addEventListener('scroll', () => {
+                        if (container.scrollLeft > 20) {
+                            btnLeft.style.display = 'flex';
+                            setTimeout(() => btnLeft.style.opacity = '1', 10);
+                        } else {
+                            btnLeft.style.opacity = '0';
+                            setTimeout(() => btnLeft.style.display = 'none', 300);
+                        }
+                    });
+                }
+            });
+            // Carousel state
+            let currentSlide = 0;
+            let totalReviews = 0;
+            let reviewsPerView = 3;
+
+            // Initialize on page load
+            window.addEventListener('load', function () {
+                loadHomepageReviews();
+                setRating(5);
+                updateReviewsPerView();
+                window.addEventListener('resize', updateReviewsPerView);
+            });
+
+            // Update reviews per view based on screen size
+            function updateReviewsPerView() {
+                if (window.innerWidth <= 768) {
+                    reviewsPerView = 1;
+                } else if (window.innerWidth <= 992) {
+                    reviewsPerView = 2;
+                } else {
+                    reviewsPerView = 3;
+                }
+                updateCarouselPosition();
+            }
+
+            // Move carousel
+            function moveCarousel(direction) {
+                const maxSlide = Math.max(0, totalReviews - reviewsPerView);
+                currentSlide = Math.max(0, Math.min(currentSlide + direction, maxSlide));
+                updateCarouselPosition();
+            }
+
+            // Update carousel position
+            function updateCarouselPosition() {
+                const carousel = document.getElementById('reviewsCarousel');
+                const cardWidth = 100 / reviewsPerView;
+                const offset = -(currentSlide * cardWidth);
+
+                if (carousel) {
+                    carousel.style.transform = `translateX(${offset}%)`;
+                }
+
+                // Update arrow states
+                const prevBtn = document.getElementById('carousel-prev');
+                const nextBtn = document.getElementById('carousel-next');
+
+                if (prevBtn) prevBtn.disabled = currentSlide === 0;
+                if (nextBtn) nextBtn.disabled = currentSlide >= totalReviews - reviewsPerView;
+            }
+
+            // Toggle feedback form
+            function toggleFeedbackForm() {
+                const formContainer = document.getElementById('feedback-form-container');
+                const button = document.getElementById('feedback-button');
+
+                if (formContainer.style.display === 'none' || formContainer.style.display === '') {
+                    formContainer.style.display = 'block';
+                    button.textContent = 'Hide Form';
+                    formContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                } else {
+                    formContainer.style.display = 'none';
+                    button.textContent = 'Leave Feedback';
+                }
+            }
+
+            // Close feedback form
+            function closeFeedbackForm() {
+                const formContainer = document.getElementById('feedback-form-container');
+                const button = document.getElementById('feedback-button');
+                const form = document.getElementById('feedback-form');
+
+                formContainer.style.display = 'none';
+                button.textContent = 'Leave Feedback';
+                form.reset();
+                setRating(5);
+            }
+
+            // Set rating
+            function setRating(rating) {
+                document.getElementById('feedback-rating').value = rating;
+                updateStars(rating);
+            }
+
+            // Preview rating on hover
+            function previewRating(rating) {
+                updateStars(rating);
+            }
+
+            // Update star display
+            function updateStars(rating) {
+                const stars = document.querySelectorAll('.star');
+                stars.forEach((star, index) => {
+                    if (index < rating) {
+                        star.textContent = '★';
+                        star.style.color = '#FFC107';
+                    } else {
+                        star.textContent = '☆';
+                        star.style.color = '#ddd';
+                    }
+                });
+            }
+
+            // Reset stars on mouse leave
+            document.addEventListener('DOMContentLoaded', function () {
+                const starRating = document.getElementById('star-rating');
+                if (starRating) {
+                    starRating.addEventListener('mouseleave', function () {
+                        const currentRating = document.getElementById('feedback-rating').value;
+                        updateStars(parseInt(currentRating));
+                    });
+                }
+            });
+
+            // Submit feedback
+            async function submitFeedback(event) {
+                event.preventDefault();
+
+                const name = document.getElementById('feedback-name').value.trim();
+                const rating = parseInt(document.getElementById('feedback-rating').value);
+                const text = document.getElementById('feedback-text').value.trim();
+
+                if (!name || !rating || !text) {
+                    alert('Please fill in all fields');
+                    return;
+                }
+
+                const feedbackData = {
+                    Name: name,
+                    Email: null,
+                    Phone: null,
+                    Rating: rating,
+                    Comment: text
+                };
+
+                try {
+                    const response = await fetch('https://localhost:7053/api/Feedback', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify(feedbackData)
+                    });
+
+                    if (response.ok) {
+                        alert('Thank you for your feedback!');
+                        closeFeedbackForm();
+                        loadHomepageReviews();
+                    } else {
+                        let errorMessage = 'Unknown error';
+                        try {
+                            const errorData = await response.json();
+                            errorMessage = errorData.message || JSON.stringify(errorData);
+                        } catch (e) {
+                            errorMessage = await response.text();
+                        }
+                        alert('Failed to submit feedback: ' + errorMessage);
+                    }
+                } catch (error) {
+                    console.error('Network error:', error);
+                    alert('Failed to submit feedback. Please check your connection.');
+                }
+            }
+
+            // Load homepage reviews
+            async function loadHomepageReviews() {
+                const API_URL = 'https://localhost:7053';
+                const carousel = document.getElementById('reviewsCarousel');
+
+                try {
+                    const res = await fetch(`${API_URL}/api/Feedback/recent`);
+
+                    if (res.ok) {
+                        const feedbacks = await res.json();
+                        totalReviews = feedbacks.length;
+
+                        if (feedbacks.length === 0) {
+                            carousel.innerHTML = "<div style='width:100%; text-align:center; padding:40px; color:#888;'>Be the first to leave a review!</div>";
+                            return;
+                        }
+
+                        const reviewsHtml = feedbacks.map(f => {
+                            const text = f.Comment || f.comment || "A user left a rating but no comment.";
+                            const name = f.Name || f.name || "GreenGo Traveler";
+                            const rating = f.Rating || f.rating || 5;
+                            const initial = name.charAt(0).toUpperCase();
+
+                            let stars = "";
+                            for (let i = 0; i < rating; i++) stars += "★";
+
+                            return `
+                    <div class="review-card">
+                        <div class="quote-icon">"</div>
+                        <p class="review-text">${text.substring(0, 150)}${text.length > 150 ? '...' : ''}</p>
+                        <div class="reviewer">
+                            <div class="reviewer-avatar" style="background:#576b24; color:white; display:flex; align-items:center; justify-content:center; font-weight:bold; width:48px; height:48px; border-radius:50%;">${initial}</div>
+                            <div class="reviewer-info">
+                                <div class="reviewer-name">${name}</div>
+                                <div style="font-size:14px; color:#ffc107;">${stars}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                        }).join('');
+
+                        carousel.innerHTML = reviewsHtml;
+                        currentSlide = 0;
+
+                        // Wait for DOM to update, then initialize carousel
+                        setTimeout(() => {
+                            updateCarouselPosition();
+                            updateArrowVisibility();
+                        }, 100);
+                    } else {
+                        carousel.innerHTML = "<div style='width:100%; text-align:center; padding:40px; color:#888;'>Be the first to leave a review!</div>";
+                    }
+                } catch (e) {
+                    console.error("Reviews Load Error:", e);
+                    carousel.innerHTML = "<div style='width:100%; text-align:center; padding:40px; color:#888;'>Be the first to leave a review!</div>";
+                }
+            }
+
+        </script>
+    }
+</body>
+</html>

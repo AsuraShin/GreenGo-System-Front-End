@@ -1,0 +1,874 @@
+﻿@{
+    ViewBag.Title = "Enter Info - GreenG";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* --- CSS STYLES --- */
+    body {
+        background-color: #F5F7FA;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        overflow-y: auto;
+    }
+
+    .payment-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px 24px 40px 24px;
+        min-height: calc(100vh - 72px);
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* --- PROGRESS BAR --- */
+    .progress-bar-section {
+        padding: 20px 0;
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: center;
+    }
+
+    .progress-bar-wrapper {
+        display: flex;
+        align-items: center;
+        position: relative;
+        width: 100%;
+        max-width: 600px;
+        justify-content: space-between;
+    }
+
+    .progress-line {
+        position: absolute;
+        top: 14px;
+        left: 40px;
+        right: 40px;
+        height: 2px;
+        background: #E5E7EB;
+        z-index: 0;
+    }
+
+    .progress-line-fill {
+        position: absolute;
+        top: 14px;
+        left: 40px;
+        width: 50%;
+        height: 2px;
+        background: #7d9f35;
+        z-index: 0;
+    }
+
+    .progress-step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        z-index: 1;
+        background: #F5F7FA;
+        padding: 0 10px;
+    }
+
+    .progress-circle {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #E5E7EB;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 8px;
+        font-weight: 700;
+        font-size: 12px;
+        color: #6B7280;
+    }
+
+    .progress-step.completed .progress-circle {
+        background: #7d9f35;
+        color: white;
+    }
+
+    .progress-step.active .progress-circle {
+        background: #7d9f35;
+        color: white;
+    }
+
+    .progress-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #9CA3AF;
+    }
+
+    .progress-step.active .progress-label,
+    .progress-step.completed .progress-label {
+        color: #1F2937;
+    }
+
+    /* --- LAYOUT GRID --- */
+    .info-content {
+        display: grid;
+        grid-template-columns: 1fr 350px;
+        gap: 24px;
+        align-items: start;
+    }
+
+    .left-col {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .info-section {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        border: 1px solid #E5E7EB;
+    }
+
+    .section-title {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 20px;
+        color: #1F2937;
+    }
+
+    .subsection-title {
+        font-size: 16px;
+        font-weight: 600;
+        margin-top: 0;
+        margin-bottom: 15px;
+        color: #374151;
+    }
+
+    /* Item Box */
+    .item-box {
+        border: 1px solid #E5E7EB;
+        border-radius: 12px;
+        padding: 20px;
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .item-img {
+        width: 100px;
+        height: 80px;
+        border-radius: 8px;
+        background: #eee;
+        object-fit: cover;
+    }
+
+    .item-details h4 {
+        margin: 0 0 5px 0;
+        font-size: 16px;
+        color: #111;
+        font-weight: 700;
+    }
+
+    .item-details p {
+        margin: 0;
+        font-size: 14px;
+        color: #666;
+    }
+
+    /* --- DYNAMIC ACTIVITY STYLES --- */
+    .activity-list-container {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .activity-item {
+        border: 1.5px solid #8fb91c;
+        background: #fcfdf9;
+        border-radius: 12px;
+        padding: 15px 20px;
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .btn-add-more {
+        background: white;
+        border: 1px dashed #999;
+        color: #666;
+        padding: 12px;
+        width: 100%;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: 0.2s;
+    }
+
+        .btn-add-more:hover {
+            border-color: #8fb91c;
+            color: #8fb91c;
+            background: #f9f9f9;
+        }
+
+    .btn-remove-act {
+        color: #d32f2f;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 600;
+        background: none;
+        border: none;
+        padding: 5px 10px;
+    }
+
+        .btn-remove-act:hover {
+            text-decoration: underline;
+        }
+
+    /* Contact Form */
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    .form-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 500;
+        color: #374151;
+        margin-bottom: 6px;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #D1D5DB;
+        border-radius: 8px;
+        font-size: 14px;
+        outline: none;
+        transition: 0.2s;
+        box-sizing: border-box;
+    }
+
+        .form-input:focus {
+            border-color: #7d9f35;
+        }
+
+        .form-input:disabled {
+            background-color: #F3F4F6;
+            color: #9CA3AF;
+            cursor: not-allowed;
+        }
+
+    .save-btn-area {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 10px;
+    }
+
+    .save-contact-btn {
+        border: 1px solid #7d9f35;
+        background: white;
+        color: #7d9f35;
+        padding: 8px 24px;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+        .save-contact-btn:hover {
+            background: #7d9f35;
+            color: white;
+        }
+
+        .save-contact-btn:disabled {
+            border-color: #D1D5DB;
+            color: #9CA3AF;
+            background: transparent;
+            cursor: default;
+        }
+
+    /* Footer / Warnings */
+    .legal-text {
+        margin-top: 20px;
+        font-size: 12px;
+        color: #6B7280;
+        line-height: 1.5;
+    }
+
+        .legal-text a {
+            color: #7d9f35;
+            text-decoration: underline;
+        }
+
+    .warning-box {
+        background: #FEF9C3;
+        border: 1px solid #FDE047;
+        color: #854D0E;
+        padding: 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        line-height: 1.5;
+        margin-top: 10px;
+    }
+
+    .payment-action-box {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 30px;
+        padding-top: 30px;
+        border-top: 1px solid #E5E7EB;
+    }
+
+    .payment-note {
+        font-size: 13px;
+        color: #666;
+        max-width: 300px;
+        line-height: 1.5;
+    }
+
+    .btn-go-payment {
+        background: #8fb91c;
+        color: white;
+        border: none;
+        padding: 14px 40px;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+        .btn-go-payment:hover {
+            background: #7da619;
+        }
+
+        .btn-go-payment:disabled {
+            background: #D1D5DB;
+            cursor: not-allowed;
+            color: #6B7280;
+        }
+
+    /* RIGHT COLUMN: Receipt */
+    .receipt-card {
+        background: white;
+        border-radius: 12px;
+        padding: 24px;
+        border: 1px solid #E5E7EB;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        position: sticky;
+        top: 20px;
+    }
+
+    .receipt-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #111;
+        margin-bottom: 5px;
+    }
+
+    .receipt-subtitle {
+        font-size: 13px;
+        color: #666;
+        margin-bottom: 20px;
+    }
+
+    .receipt-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        font-size: 13px;
+        color: #444;
+    }
+
+    .receipt-guest-list {
+        text-align: right;
+    }
+
+        .receipt-guest-list div {
+            margin-bottom: 4px;
+            color: #111;
+            font-weight: 600;
+        }
+
+    .receipt-val {
+        font-weight: 600;
+        color: #111;
+    }
+
+    .receipt-total {
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #E5E7EB;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .total-label {
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .total-amount {
+        font-size: 20px;
+        font-weight: 700;
+        color: #333;
+    }
+
+    @@media (max-width: 800px) {
+        .info-content {
+            grid-template-columns: 1fr;
+        }
+
+        .payment-action-box {
+            flex-direction: column;
+            gap: 15px;
+            text-align: center;
+        }
+    }
+
+    /* =========================================
+       PAYMENT / BOOKING RESPONSIVENESS OVERRIDES
+       ========================================= */
+
+    /* Tablet & Mobile */
+    @@media (max-width: 992px) {
+        .payment-container {
+            padding: 20px 15px;
+        }
+
+        /* 1. LAYOUT: Stack Columns */
+        .info-content {
+            display: flex;
+            flex-direction: column; /* Stack vertically */
+            gap: 30px;
+        }
+
+        /* 2. RECEIPT: Move to bottom (or keep sticky if height allows) */
+        .receipt-card {
+            position: static; /* Unstick it so it flows naturally */
+            width: 100%;
+            margin-top: 20px;
+            order: 2; /* Put receipt after the form */
+        }
+
+        /* Ensure left column (form) is first */
+        .left-col {
+            order: 1;
+            width: 100%;
+        }
+    }
+
+    /* Mobile Phones */
+    @@media (max-width: 768px) {
+
+        /* 3. PROGRESS BAR */
+        .progress-bar-wrapper {
+            max-width: 100%;
+            padding: 0 10px;
+        }
+
+        .progress-label {
+            font-size: 11px; /* Smaller text */
+        }
+
+        .progress-line {
+            left: 30px;
+            right: 30px;
+        }
+
+        /* 4. FORM SECTIONS */
+        .info-section {
+            padding: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+        }
+
+        /* 5. ITEM BOX (Destination Preview) */
+        .item-box {
+            flex-direction: column; /* Stack image and text */
+            align-items: flex-start;
+            text-align: left;
+        }
+
+        .item-img {
+            width: 100%; /* Full width image */
+            height: 150px;
+            margin-bottom: 10px;
+        }
+
+        .item-details {
+            width: 100%;
+        }
+
+        /* 6. ACTIVITY ITEMS */
+        .activity-item {
+            flex-direction: column; /* Stack details and remove button */
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .btn-remove-act {
+            align-self: flex-end; /* Move remove button to right */
+            padding: 8px 0;
+        }
+
+        /* 7. ACTION BUTTONS */
+        .payment-action-box {
+            flex-direction: column;
+            gap: 15px;
+            text-align: center;
+        }
+
+        .btn-go-payment {
+            width: 100%; /* Full width button */
+        }
+
+        .save-contact-btn {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .save-btn-area {
+            justify-content: center;
+        }
+    }
+</style>
+
+<div class="payment-container">
+    <div class="progress-bar-section">
+        <div class="progress-bar-wrapper">
+            <div class="progress-line"></div>
+            <div class="progress-line-fill"></div>
+            <div class="progress-step completed">
+                <div class="progress-circle"><i class="fa-solid fa-check"></i></div>
+                <div class="progress-label">Choose Booking</div>
+            </div>
+            <div class="progress-step active">
+                <div class="progress-circle">...</div>
+                <div class="progress-label">Enter Info</div>
+            </div>
+            <div class="progress-step">
+                <div class="progress-circle">...</div>
+                <div class="progress-label">Pay</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="loading" style="text-align:center; padding:40px;">Loading details...</div>
+
+    <div class="info-content" id="content" style="display:none;">
+        <div class="left-col">
+            <div class="info-section">
+                <h2 class="section-title">Enter Info</h2>
+
+                <h3 class="subsection-title">Destination</h3>
+                <div class="item-box">
+                    <img id="destImage" src="" class="item-img" onerror="this.src='/Content/Images/placeholder.jpg'" />
+                    <div class="item-details">
+                        <h4 id="destName">Loading...</h4>
+                        <p>Entrance Ticket</p>
+                    </div>
+                </div>
+
+                <h3 class="subsection-title" id="actHeader" style="display:none;">Activities</h3>
+                <div id="activitiesListContainer" class="activity-list-container">
+                </div>
+
+                <button class="btn-add-more" onclick="history.back()">
+                    <i class="fa-solid fa-plus"></i> Add More Activities
+                </button>
+
+                <hr style="border:0; border-top:1px solid #eee; margin:30px 0;" />
+
+                <h3 class="subsection-title">Contact Info</h3>
+                <p style="font-size:13px; color:#666; margin-bottom:15px;">We'll contact you only if there's any updates to your booking.</p>
+
+                <div class="contact-form">
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" id="userName" class="form-input" placeholder="Full name" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" id="userEmail" class="form-input" placeholder="Your email" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone</label>
+                        <div style="display:flex; align-items:center; border:1px solid #D1D5DB; border-radius:8px; overflow:hidden;">
+                            <span style="background:#F3F4F6; padding:12px; font-size:14px; border-right:1px solid #D1D5DB;">🇵🇭</span>
+                            <input type="text" id="userPhone" style="border:none; border-radius:0;" class="form-input" placeholder="+63 Phone Number" />
+                        </div>
+                    </div>
+                    <div class="save-btn-area">
+                        <button id="btnLock" class="save-contact-btn" onclick="lockContactInfo()">Save</button>
+                    </div>
+                </div>
+
+                <div class="legal-text">
+                    By continuing, you acknowledge and agree to GreenGo’s
+                    <a href="@Url.Action("GeneralTerms", "Home")" target="_blank">General Terms of Use</a> and
+                    <a href="@Url.Action("PrivacyPolicy", "Home")" target="_blank">Privacy Policy</a>.
+                </div>
+
+                <div class="warning-box" id="warningBox">
+                    Please save your contact info above to proceed to payment.
+                </div>
+
+                <div class="payment-action-box">
+                    <div class="payment-note">
+                        Your booking will be submitted once you go to payment.
+                    </div>
+                    <button id="btnPay" class="btn-go-payment" onclick="goToPayment()" disabled>Go to Payment</button>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="receipt-card">
+            <div class="receipt-title" id="receiptDestName">...</div>
+            <div class="receipt-subtitle">Booking Summary</div>
+
+            <div class="receipt-row">
+                <span>Date</span>
+                <span class="receipt-val" id="receiptDate">--</span>
+            </div>
+            <div class="receipt-row">
+                <span>Time</span>
+                <span class="receipt-val" id="receiptTime">--</span>
+            </div>
+
+            <hr style="border:0; border-top:1px dashed #eee; margin:10px 0;">
+
+            <div class="receipt-row">
+                <span>Participants</span>
+                <div class="receipt-guest-list" id="receiptGuests">Loading...</div>
+            </div>
+
+            <div id="receiptActivitiesList">
+            </div>
+
+            <div class="receipt-total">
+                <span class="total-label">Total</span>
+                <span class="total-amount" id="receiptTotal">₱ 0.00</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_URL = 'https://localhost:7053';
+    const urlParams = new URLSearchParams(window.location.search);
+    const resId = urlParams.get('reservationId');
+    let currentBooking = null;
+    let contactLocked = false;
+
+    document.addEventListener('DOMContentLoaded', loadBooking);
+
+    async function loadBooking() {
+        if (!resId) { alert("Invalid ID"); return; }
+        const token = sessionStorage.getItem('token');
+        try {
+            const res = await fetch(`${API_URL}/api/Reservations/${resId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) {
+                currentBooking = await res.json();
+                console.log("Booking Loaded:", currentBooking); // Debugging
+                render();
+            } else {
+                alert("Booking not found");
+            }
+        } catch (e) { console.error(e); }
+    }
+
+    function render() {
+        if (!currentBooking) return;
+
+        const d = currentBooking.destination;
+        const u = currentBooking.user;
+        const totalGuests = currentBooking.numberOfParticipants;
+
+        // 1. Destination (Standard)
+        document.getElementById('destName').textContent = d.name;
+        document.getElementById('receiptDestName').textContent = d.name;
+
+        let img = '/Content/Images/placeholder.jpg';
+        if (d.photos) {
+            const raw = d.photos.split('|')[0].trim();
+            if (raw) img = raw.startsWith('http') ? raw : `${API_URL}${raw.startsWith('/') ? raw : '/' + raw}`;
+        }
+        document.getElementById('destImage').src = img;
+
+        // --- 2. ACTIVITIES RENDERING (CSS Safe Version) ---
+        const listContainer = document.getElementById('activitiesListContainer');
+        const receiptContainer = document.getElementById('receiptActivitiesList');
+
+        // Reset
+        listContainer.innerHTML = '';
+        receiptContainer.innerHTML = '';
+
+        let activities = [];
+
+        // Check for List OR Single Activity (Legacy support)
+        if (currentBooking.reservationActivities && currentBooking.reservationActivities.length > 0) {
+            activities = currentBooking.reservationActivities;
+        } else if (currentBooking.activity) {
+            activities = [currentBooking.activity];
+        }
+
+        let totalActivityCost = 0;
+
+        if (activities.length > 0) {
+            // Un-hide the header if you have one
+            if (document.getElementById('actHeader')) document.getElementById('actHeader').style.display = 'block';
+
+            activities.forEach(item => {
+                // Handle data nesting differences
+                const act = item.activity ? item.activity : item;
+                const qty = item.quantity || totalGuests;
+                const price = act.fee || act.price || 0;
+                const name = act.activityName || act.name || "Activity";
+                const total = price * qty;
+
+                totalActivityCost += total;
+
+                // A. RENDER MAIN BOX (Using your ORIGINAL 'item-box' CSS class)
+                // We add 'background:#fcfdf9' to give it a slight green tint like your design
+                const html = `
+                    <div class="item-box" style="background: #fcfdf9; border-color: #8fb91c; margin-bottom: 15px;">
+                        <div class="item-details" style="flex: 1;">
+                            <h4 style="color:#0a2447;">${name}</h4>
+                            <p style="color:#666;">₱${price.toLocaleString()} x ${qty} guests</p>
+                            <div style="font-weight:600; color:#8fb91c; font-size:14px; margin-top:4px;">
+                                Total: ₱${total.toLocaleString()}
+                            </div>
+                        </div>
+                        <button style="background:none; border:none; color:#d32f2f; font-weight:600; cursor:pointer; font-size:12px;" 
+                                onclick="removeActivity(${act.activityId || act.id})">
+                            Remove
+                        </button>
+                    </div>
+                `;
+                listContainer.innerHTML += html;
+
+                // B. RENDER RECEIPT ROW
+                const receiptHtml = `
+                    <div class="receipt-row">
+                        <span>${name} (x${qty})</span>
+                        <span class="receipt-val">₱ ${total.toLocaleString()}</span>
+                    </div>
+                `;
+                receiptContainer.innerHTML += receiptHtml;
+            });
+        }
+
+        // --- 3. User Info ---
+        if (u && !contactLocked) {
+            document.getElementById('userName').value = u.fullName || u.username;
+            document.getElementById('userEmail').value = u.email;
+            document.getElementById('userPhone').value = (u.phoneNumber || "").replace('+63', '').trim();
+        }
+
+        // --- 4. Totals ---
+        const dateObj = new Date(currentBooking.reservationDate);
+        document.getElementById('receiptDate').textContent = dateObj.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        document.getElementById('receiptTime').textContent = currentBooking.reservationTime;
+
+        // Guests
+        const adults = parseInt(sessionStorage.getItem('booking_adults') || 0);
+        const youth = parseInt(sessionStorage.getItem('booking_youth') || 0);
+        const children = parseInt(sessionStorage.getItem('booking_children') || 0);
+
+        let guestHtml = '';
+        if (adults > 0) guestHtml += `<div>Adult x ${adults}</div>`;
+        if (youth > 0) guestHtml += `<div>Youth x ${youth}</div>`;
+        if (children > 0) guestHtml += `<div>Child x ${children}</div>`;
+        if (guestHtml === '') guestHtml = `<div>Guest x ${totalGuests}</div>`;
+        document.getElementById('receiptGuests').innerHTML = guestHtml;
+
+        // Final Math
+        const entTotal = (d.entranceFee || 0) * totalGuests;
+        const grandTotal = entTotal + totalActivityCost;
+        document.getElementById('receiptTotal').textContent = '₱ ' + grandTotal.toLocaleString() + '.00';
+
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('content').style.display = 'grid';
+    }
+
+    // --- LOCK CONTACT INFO LOGIC ---
+    function lockContactInfo() {
+        const name = document.getElementById('userName').value;
+        const email = document.getElementById('userEmail').value;
+        const phone = document.getElementById('userPhone').value;
+
+        if (!name || !email || !phone) {
+            alert("Please fill in all contact fields.");
+            return;
+        }
+
+        if (confirm("Once submitted, this information cannot be changed. Are you sure?")) {
+            document.getElementById('userName').disabled = true;
+            document.getElementById('userEmail').disabled = true;
+            document.getElementById('userPhone').disabled = true;
+
+            const btn = document.getElementById('btnLock');
+            btn.textContent = "Saved";
+            btn.disabled = true;
+
+            document.getElementById('btnPay').disabled = false;
+
+            sessionStorage.setItem('contact_email', email);
+
+            const warn = document.getElementById('warningBox');
+            warn.textContent = "Contact info saved. You may now proceed to payment.";
+            warn.style.background = "#f0fdf4";
+            warn.style.borderColor = "#86efac";
+            warn.style.color = "#166534";
+
+            contactLocked = true;
+        }
+    }
+
+    // --- REMOVE ACTIVITY LOGIC ---
+    async function removeActivity(activityId) {
+        if (!confirm("Remove this activity from your booking?")) return;
+
+        const token = sessionStorage.getItem('token');
+
+        // This endpoint logic depends on your API Controller.
+        // If your API supports deleting a specific activity by ID from a reservation:
+        // url = `${API_URL}/api/Reservations/${resId}/activity/${activityId}`
+
+        // If your API only supports clearing ALL activities (legacy):
+        const url = `${API_URL}/api/Reservations/${resId}/activity`;
+
+        try {
+            const res = await fetch(url, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (res.ok) {
+                // Reload to refresh data
+                loadBooking();
+            } else {
+                alert("Could not remove activity. Please try again.");
+            }
+        } catch (e) { console.error(e); }
+    }
+
+    function goToPayment() {
+        if (!contactLocked) {
+            alert("Please save your contact info first.");
+            return;
+        }
+        window.location.href = `/Payment/CompletePayment?reservationId=${resId}`;
+    }
+</script>

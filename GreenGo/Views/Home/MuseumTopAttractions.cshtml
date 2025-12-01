@@ -1,0 +1,270 @@
+@model GreenGo.Models.TopAttractionsViewModel
+@{
+    ViewBag.Title = "Top Attractions - GreenGo";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string ApiBaseUrl = "https://localhost:7053";
+
+    
+    string GetImgUrl(string path)
+    {
+        if (string.IsNullOrEmpty(path)) return Url.Content("~/Content/Images/placeholder.jpg");
+
+        
+        string raw = path.Split('|')[0].Trim();
+
+        
+        if (raw.StartsWith("http")) return raw;
+
+        if (raw.StartsWith("/")) return $"{ApiBaseUrl}{raw}";
+
+        return $"{ApiBaseUrl}/{raw}";
+    }
+}
+
+<style>
+    /* --- YOUR ORIGINAL CSS (Preserved) --- */
+    .attractions-page-container {
+        max-width: 1280px;
+        margin: 28px auto;
+        padding: 12px 60px;
+    }
+
+    .section-title {
+        font-size: 26px;
+        font-weight: 700;
+        color: #0a2447;
+        margin-bottom: 24px;
+        border-bottom: 2px solid #f0f0f0;
+        padding-bottom: 12px;
+    }
+
+    .filter-navigation {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 32px;
+    }
+
+    .filter-btn {
+        padding: 10px 22px;
+        font-size: 15px;
+        font-weight: 600;
+        color: #0a2447;
+        background: #f5f5f5;
+        border: 1px solid #e0e0e0;
+        border-radius: 30px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+        .filter-btn:hover {
+            background: #e9e9e9;
+            border-color: #ccc;
+        }
+
+        .filter-btn.active {
+            background: #576b24;
+            color: #ffffff;
+            border-color: #576b24;
+        }
+
+    .top-attraction-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+    }
+
+    .destination-card {
+        border-radius: 12px;
+        overflow: hidden;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        text-decoration: none;
+        color: inherit;
+        background: #fff;
+        border: 1px solid #f0f0f0;
+    }
+
+        .destination-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+
+    .destination-image {
+        width: 100%;
+        height: 280px;
+        object-fit: cover;
+    }
+
+    .destination-info {
+        padding: 18px 20px;
+        background: white;
+    }
+
+        .destination-info h3 {
+            font-size: 17px;
+            font-weight: 600;
+            color: #0a2447;
+            margin-bottom: 4px;
+        }
+
+        .destination-info p {
+            font-size: 13px;
+            color: #999;
+            margin: 0;
+        }
+
+    .rating-badge {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 13px;
+        margin-top: 8px;
+        color: #444;
+        font-weight: 500;
+    }
+
+    .rating-star {
+        color: #FFC107;
+    }
+
+    /* Tablet (Portrait) */
+    @@media (max-width: 992px) {
+        .attractions-page-container {
+            padding: 20px 30px; /* Reduce side padding */
+        }
+
+        /* Switch to 2 columns */
+        .top-attraction-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+    }
+
+    /* Mobile Phones */
+    @@media (max-width: 768px) {
+
+        /* 1. Container Adjustments */
+        .attractions-page-container {
+            padding: 15px 20px; /* Minimal padding for mobile */
+            margin-top: 10px;
+        }
+
+        .section-title {
+            font-size: 22px;
+            margin-bottom: 20px;
+        }
+
+        /* 2. Filter Buttons */
+        .filter-navigation {
+            justify-content: center; /* Center buttons */
+        }
+
+        .filter-btn {
+            padding: 8px 16px; /* Slightly smaller touch targets */
+            font-size: 14px;
+        }
+
+        /* 3. Grid: Force Single Column */
+        .top-attraction-grid {
+            grid-template-columns: 1fr; /* Stack vertically */
+            gap: 25px;
+        }
+
+        /* 4. Card Adjustments */
+        .destination-image {
+            height: 220px; /* Reduce height slightly to save scroll space */
+        }
+
+        .destination-info h3 {
+            font-size: 18px; /* Make title slightly larger for readability */
+        }
+    }
+</style>
+
+<div class="attractions-page-container">
+    <h1 class="section-title">Top Attractions</h1>
+
+    <div class="filter-navigation">
+        <button class="filter-btn active" id="filter-museums-btn">
+            <i class="fa-solid fa-landmark"></i> Museums
+        </button>
+        <button class="filter-btn" id="filter-parks-btn">
+            <i class="fa-solid fa-tree"></i> Parks
+        </button>
+    </div>
+
+    <div id="museums-grid" class="top-attraction-grid">
+        @foreach (var place in Model.TopMuseums)
+        {
+            var imgUrl = GetImgUrl(place.ImageUrl);
+            var rating = place.Rating > 0 ? place.Rating.ToString("0.0") : "New";
+
+            <a href="@Url.Action("Details", "Places", new { id = place.Id })" class="destination-card">
+                <img src="@imgUrl" alt="@place.Name" class="destination-image"
+                     onerror="this.src='@Url.Content("~/Content/Images/placeholder.jpg")'" />
+
+                <div class="destination-info">
+                    <h3>@place.Name</h3>
+                    <p>@place.City</p>
+                    <div class="rating-badge">
+                        <i class="fa-solid fa-star rating-star"></i> @rating
+                        <span style="color:#999; font-weight:400;">(@place.TotalReviews)</span>
+                    </div>
+                </div>
+            </a>
+        }
+        @if (Model.TopMuseums.Count == 0)
+        {<p>No museums found.</p>}
+    </div>
+
+    <div id="parks-grid" class="top-attraction-grid" style="display: none;">
+        @foreach (var place in Model.TopParks)
+        {
+            var imgUrl = GetImgUrl(place.ImageUrl);
+            var rating = place.Rating > 0 ? place.Rating.ToString("0.0") : "New";
+
+            <a href="@Url.Action("Details", "Places", new { id = place.Id })" class="destination-card">
+                <img src="@imgUrl" alt="@place.Name" class="destination-image"
+                     onerror="this.src='@Url.Content("~/Content/Images/placeholder.jpg")'" />
+
+                <div class="destination-info">
+                    <h3>@place.Name</h3>
+                    <p>@place.City</p>
+                    <div class="rating-badge">
+                        <i class="fa-solid fa-star rating-star"></i> @rating
+                        <span style="color:#999; font-weight:400;">(@place.TotalReviews)</span>
+                    </div>
+                </div>
+            </a>
+        }
+        @if (Model.TopParks.Count == 0)
+        {<p>No parks found.</p>}
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const museumBtn = document.getElementById("filter-museums-btn");
+        const parkBtn = document.getElementById("filter-parks-btn");
+        const museumGrid = document.getElementById("museums-grid");
+        const parkGrid = document.getElementById("parks-grid");
+
+        if (museumBtn && parkBtn) {
+            museumBtn.addEventListener("click", function () {
+                museumBtn.classList.add("active");
+                parkBtn.classList.remove("active");
+                museumGrid.style.display = "grid";
+                parkGrid.style.display = "none";
+            });
+
+            parkBtn.addEventListener("click", function () {
+                parkBtn.classList.add("active");
+                museumBtn.classList.remove("active");
+                parkGrid.style.display = "grid";
+                museumGrid.style.display = "none";
+            });
+        }
+    });
+</script>

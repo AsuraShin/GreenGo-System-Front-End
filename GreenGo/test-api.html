@@ -1,0 +1,40 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>API Test</title>
+</head>
+<body>
+    <h1>Backend API Connection Test</h1>
+    <button onclick="testAPI()">Test API Connection</button>
+    <div id="result"></div>
+
+    <script>
+        // CHANGE THIS to your backend URL
+        const API_URL = 'https://localhost:7053'; // Replace with YOUR backend URL!
+
+        async function testAPI() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<p>Testing connection...</p>';
+
+            try {
+                // Test Categories endpoint
+                const response = await fetch(`${API_URL}/api/categories`);
+                const data = await response.json();
+
+                resultDiv.innerHTML = `
+                    <h3 style="color: green;">✅ SUCCESS!</h3>
+                    <p>Connection to backend is working!</p>
+                    <h4>Categories from API:</h4>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <h3 style="color: red;">❌ ERROR</h3>
+                    <p>${error.message}</p>
+                    <p>Make sure your backend is running on ${API_URL}</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
